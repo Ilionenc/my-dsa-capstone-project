@@ -1,0 +1,174 @@
+AI log
+Every time you give an AI tool a significant prompt, add an entry. Three lines each. "Nothing was wrong" is allowed, but it is rarely true. Your instructor will read this.
+
+Build 1
+Prompt 1: Build 1 prompt (docs/build-1.md)
+
+What I asked: No. 1
+We are starting the Event Ticketing capstone in plain JavaScript (ES modules,
+Node 22.13 or newer, no outside packages). It runs in the terminal only: no
+server, no database. Read README.md and docs/build-1.md before you write
+anything.
+
+Create these files, and set "type": "module" in package.json.
+
+1. src/domain/errors.js: a DomainError class that extends Error and carries a
+   machine-readable code (for example VALIDATION, NOT_FOUND, SOLD_OUT).
+
+2. src/domain/ids.js: newId() and newReference(). Use node:crypto, never
+   Math.random. A reference is a short, readable booking code that is safe to
+   read aloud.
+
+3. src/domain/waitlistQueue.js: a first-in-first-out Queue class built as a
+   linked list, with private fields. enqueue, dequeue, peek and size must all
+   be fast (O(1)). Do not use array.shift().
+
+4. src/domain/inventory.js: createStore(), createEvent, addTier, bookTickets,
+   cancelBooking, findBookingByReference and joinWaitlist.
+   - A booking is for 1 to 10 tickets from one tier.
+   - If there are not enough seats, throw SOLD_OUT and change nothing.
+   - Cancelling releases the seats. Cancelling twice is an error.
+   - Find a booking by its reference in O(1) with a Map.
+
+5. scripts/demo.js: tells the whole story. An event sells out, a booking is
+   refused, two people join the waitlist, a booking is cancelled, and the next
+   person in line is named.
+
+6. scripts/benchmark-lookup.js: compares Map.get with Array.find over many
+   bookings and prints both timings. Add "demo" and "benchmark" scripts to
+   package.json.
+
+Rules: money is whole cents (never decimals); validate every input and throw a
+DomainError with a code; a failed booking must not change anything. When you
+are done, list every file you created and any rule from this prompt that you
+were unsure about.
+
+
+What came back:
+Created these files:
+- [package.json](C:/Users/Dozzy Group Nig/Documents/Codex/2026-11-24/we-are-starting-the-event-ticketing/package.json)
+- [errors.js](C:/Users/Dozzy Group Nig/Documents/Codex/2026-11-24/we-are-starting-the-event-ticketing/src/domain/errors.js)
+- [ids.js](C:/Users/Dozzy Group Nig/Documents/Codex/2026-11-24/we-are-starting-the-event-ticketing/src/domain/ids.js)
+- [waitlistQueue.js](C:/Users/Dozzy Group Nig/Documents/Codex/2026-11-24/we-are-starting-the-event-ticketing/src/domain/waitlistQueue.js)
+- [inventory.js](C:/Users/Dozzy Group Nig/Documents/Codex/2026-11-24/we-are-starting-the-event-ticketing/src/domain/inventory.js)
+- [demo.js](C:/Users/Dozzy Group Nig/Documents/Codex/2026-11-24/we-are-starting-the-event-ticketing/scripts/demo.js)
+- [benchmark-lookup.js](C:/Users/Dozzy Group Nig/Documents/Codex/2026-11-24/we-are-starting-the-event-ticketing/scripts/benchmark-lookup.js)
+npm run demo completed the requested story. npm run benchmark compared 500 lookups among 100,000 bookings; in this run, Map.get took 0.435 ms and Array.find took 705.970 ms.
+
+The only design choices I had to make were an 8-character reference format (XXXX-XXXX) that excludes easily confused characters, and storing waitlist entries as attendee names. The course documents also call for an AI log entry and a build-1 branch/PR workflow; those are outside the requested file list and were not created here.
+
+
+What was wrong (or "nothing"): Nothing
+
+
+Prompt 2:
+
+What I asked: No. 2
+Give me a step by step guide on how to add these created files on my VS CODE
+
+
+What came back:
+Here’s how to add the files to your Event Ticketing project in VS Code.
+1. Open the project folder
+In VS Code, choose File → Open Folder… and open your project folder:
+
+C:\Users\Dozzy Group Nig\Documents\Codex\2026-11-24\we-are-starting-the-event-ticketing
+2. Create the folders
+In the Explorer panel, create these folders if they don’t already exist:
+src
+└── domain
+
+scripts
+Right-click the project folder or a parent folder, select New Folder, and create them one at a time.
+3. Create the files
+Right-click each folder, select New File, and create:
+package.json
+src/domain/errors.js
+src/domain/ids.js
+src/domain/waitlistQueue.js
+src/domain/inventory.js
+scripts/demo.js
+scripts/benchmark-lookup.js
+The files created for you are already saved in the project folder from step 1. If you opened that folder, they should appear in VS Code’s Explorer. If they don’t, click the Explorer’s Refresh button or reopen the folder.
+4. Run the demo
+Open Terminal → New Terminal in VS Code. Make sure the terminal is in the project folder, then run:
+npm run demo
+You should see Ada book tickets, Bayo’s oversized booking refused with SOLD_OUT, two people join the waitlist, Ada cancel, and Chi named next in line.
+5. Run the benchmark
+In the same terminal, run:
+npm run benchmark
+It prints the timings for looking up bookings with Map.get and Array.find.
+
+If VS Code says npm or node is not recognized, check that Node.js is installed by running node --version. The project instructions require Node 22.13 or newer.
+
+
+What was wrong (or "nothing"): Nothing
+
+
+
+Prompt 2:
+
+What I asked: No. 3
+this is my error when i type npm run demo:"PS C:\Users\Dozzy Group Nig\OneDrive\Desktop\my2026dsa-project> npm run demo
+npm error Missing script: "demo"
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: C:\Users\Dozzy Group Nig\AppData\Local\npm-cache\_logs\2026-11-27T00_31_27_387Z-debug-0.log"
+
+and I want to use my own folders
+
+
+What came back:
+That error means the folder you’re in doesn’t have a package.json with a demo script. Your terminal is currently in:
+
+C:\Users\Dozzy Group Nig\OneDrive\Desktop\my2026dsa-project
+
+The files I created are in a different folder:
+
+C:\Users\Dozzy Group Nig\Documents\Codex\2026-11-24\we-are-starting-the-event-ticketing
+
+In VS Code, open the folder where the files are saved: File → Open Folder…, then select that we-are-starting-the-event-ticketing folder. Open a new terminal in VS Code and run:
+npm run demo
+To use your existing my2026dsa-project folder instead, copy package.json, src\domain\ and scripts\ from the Codex folder into it, then run the command there.
+
+Also, don’t type a trailing \ after npm run demo; enter just the command.
+
+
+
+That works. Keep using C:\Users\Dozzy Group Nig\OneDrive\Desktop\my2026dsa-project as your project folder; the files just need to be copied there.
+1. Open File Explorer and go to the folder where the files were created:
+   C:\Users\Dozzy Group Nig\Documents\Codex\2026-11-24\we-are-starting-the-event-ticketing
+2. Copy package.json and the scripts and src folders.
+3. Go to your project folder:
+   C:\Users\Dozzy Group Nig\OneDrive\Desktop\my2026dsa-project
+   Paste the items there. If Windows asks whether to replace package.json or merge folders, check first: keep a copy of your existing package.json, and merge scripts and src so you don’t overwrite other project files.
+4. In VS Code, choose File → Open Folder… and open my2026dsa-project.
+5. Open Terminal → New Terminal. Confirm the prompt ends with my2026dsa-project, then run:
+   npm run demo
+   Run the benchmark with:
+   npm run benchmark
+The package.json in your project needs "type": "module" and these scripts: "demo": "node scripts/demo.js" and "benchmark": "node scripts/benchmark-lookup.js".
+
+
+
+What was wrong (or "nothing"):
+Because I did not work directly with the folder created for me by the AI but created my own folders and files but copied all the codes into my file,  npm run demo did not run but displayed error :"npm error Missing script: "demo"
+npm error
+npm error To see a list of scripts, run:
+npm error   npm run
+npm error A complete log of this run can be found in: C:\Users\Dozzy Group Nig\AppData\Local\npm-cache\_logs\2026-11-27T00_31_27_387Z-debug-0.log" 
+
+What I did to correct the error:
+In my package.json file, I changed type to "module" and added scripts demo.js and benchmark-lookups,js
+
+
+## Build 2: search, sorting and first tests
+
+**What I asked:** Implement Build 2 search/filter/sort with a stable merge sort, event publishing summaries, the first automated tests, and the `npm test` script. I used sensible defaults for the three S04 publish/unpublish criteria.
+
+**What came back:** Added domain search and sorting, publish/unpublish operations, and tests for event creation, ticket tiers, search criteria, booking rules and the stable sort.
+
+**What I found and changed during review:** I added the S04 criteria to `docs/build-2.md`, made date parsing reject invalid calendar dates, ensured a failed booking checks its total before changing sold-seat counts, and added a public-list check for unpublishing. I also added tests for a missing city, no-tier price filtering, empty inputs and filter immutability.
+
+**Unresolved rules:** None. The S04 defaults are: an event needs at least one tier to publish; publishing adds it to the public list; unpublishing hides it from the public list while keeping it available to the organizer.
