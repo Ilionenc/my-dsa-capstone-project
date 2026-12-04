@@ -106,7 +106,7 @@ What was wrong (or "nothing"): Nothing
 
 
 
-Prompt 2:
+Prompt 3:
 
 What I asked: No. 3
 this is my error when i type npm run demo:"PS C:\Users\Dozzy Group Nig\OneDrive\Desktop\my2026dsa-project> npm run demo
@@ -165,10 +165,82 @@ In my package.json file, I changed type to "module" and added scripts demo.js an
 
 ## Build 2: search, sorting and first tests
 
-**What I asked:** Implement Build 2 search/filter/sort with a stable merge sort, event publishing summaries, the first automated tests, and the `npm test` script. I used sensible defaults for the three S04 publish/unpublish criteria.
+Prompt 1 
+What I asked: We are building Build 2 of the Event Ticketing capstone, in plain JavaScript
+(ES modules, Node 22.13 or newer, no outside packages). Read README.md,
+docs/user-stories.md, docs/build-2.md and everything in src/domain/ before you write
+anything.
+
+Add the following. Do not change what already works.
+
+1. src/domain/sorting.js: mergeSort(items, compare). Write the merge sort
+   yourself. Do NOT call Array.prototype.sort. It must be stable (equal items
+   keep their original order), it must return a NEW array, and it must never
+   modify the one it was given.
+
+2. In inventory.js: publishEvent(store, eventId) and
+   listEventSummaries(store, { publishedOnly = true }). Publishing an event
+   with no ticket tiers is an INVALID_STATE error. Drafts are hidden from the
+   public list.
+
+3. src/domain/eventSearch.js, pure functions only (events in, new list out):
+   - filterEvents(summaries, { q, city, from, to, maxPriceCents, onlyAvailable })
+     q matches title or venue, ignoring case. city matches exactly, ignoring
+     case. from and to are inclusive, and a date-only 'to' includes that whole
+     day. maxPriceCents compares with the cheapest tier. Events with no tiers
+     are left out of price filters. A bad date or a price that is not a whole
+     number is a VALIDATION error.
+   - sortEvents(summaries, sortBy) where sortBy is 'date' (earliest first),
+     'price' (cheapest first, no price last) or 'availability' (most seats
+     left first). Always break ties by title, then id. Use your mergeSort.
+     An unknown sortBy is a VALIDATION error.
+   - searchEvents(summaries, criteria, sortBy) = filter, then sort.
+
+4. Tests using node:test and node:assert/strict, in test/. One test for every
+   acceptance criterion for S02, S03, S05 and S06 in docs/build-2.md, and
+   one for each S04 criterion about publishing that our class wrote.
+   Include: the original list is unchanged after sorting and filtering, the
+   sort is stable, an empty list, and every error code.
+
+5. Add an "npm test" script to package.json.
+
+Rules: money is whole cents; dates are ISO strings; errors are DomainError with
+a code; no mutation of inputs. When you are done, list every file you changed
+and any rule from this prompt that you were unsure about.
+
+That is: Implement Build 2 search/filter/sort with a stable merge sort, event publishing summaries, the first automated tests, and the `npm test` script. I used sensible defaults for the three S04 publish/unpublish criteria.
 
 **What came back:** Added domain search and sorting, publish/unpublish operations, and tests for event creation, ticket tiers, search criteria, booking rules and the stable sort.
 
 **What I found and changed during review:** I added the S04 criteria to `docs/build-2.md`, made date parsing reject invalid calendar dates, ensured a failed booking checks its total before changing sold-seat counts, and added a public-list check for unpublishing. I also added tests for a missing city, no-tier price filtering, empty inputs and filter immutability.
 
 **Unresolved rules:** None. The S04 defaults are: an event needs at least one tier to publish; publishing adds it to the public list; unpublishing hides it from the public list while keeping it available to the organizer.
+
+
+
+
+Prompt 2
+
+What I asked: n branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+
+What came out:
+
+Build 2 is complete: all 37 tests passed, the demo and benchmark ran, the pull request was merged, and your local main is up to date and clean.
+
+Before starting Build 3, create its branch from main:
+git switch -c build-3
+Paste the output, then send me your Build 3 prompt. I’ll guide you step by step while you make the changes yourself.
+
+
+
+Prompt 3
+What I asked: Switched to a new branch 'build-3'
+
+
+What came out:
+You’re on the new build-3 branch. Send me your Build 3 prompt and the relevant Build 3 instructions when you’re ready. I’ll walk you through it step by step while you make the changes.
+
+      
