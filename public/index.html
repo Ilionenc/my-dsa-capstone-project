@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browse and book tickets for upcoming events">
+    <title>Events | Ticketing</title>
+   <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/home.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Event Tickets</a>
+    </header>
+
+    <main class="page">
+      <h1>Find an event</h1>
+
+      <form id="event-filters" class="filters">
+        <div class="field">
+          <label for="search">Search events</label>
+          <input id="search" name="q" type="search" placeholder="Title or venue">
+        </div>
+
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" name="city" type="search" placeholder="Any city">
+        </div>
+
+        <div class="field">
+          <label for="max-price">Maximum ticket price (₦)</label>
+          <input id="max-price" name="maxPrice" type="number" min="0" step="1">
+        </div>
+
+        <div class="field">
+          <label for="sort">Sort events</label>
+          <select id="sort" name="sort">
+            <option value="date">Date: soonest first</option>
+            <option value="price">Price: lowest first</option>
+            <option value="availability">Availability: most seats first</option>
+          </select>
+        </div>
+
+        <button type="reset" class="button button-secondary">Clear filters</button>
+      </form>
+
+      <p id="events-status" role="status" aria-live="polite"></p>
+      <section id="events-list" class="event-grid" aria-label="Events"></section>
+    </main>
+  </body>
+</html>

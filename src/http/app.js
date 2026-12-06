@@ -66,9 +66,11 @@ async function serveStaticFile(requestPath, response) {
     await access(fileRealPath);
     const content = await readFile(fileRealPath);
     response.writeHead(200, {
-      'content-type': fileRealPath.endsWith('.html')
-        ? 'text/html; charset=utf-8'
-        : 'application/octet-stream',
+      'content-type': {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+}[path.extname(fileRealPath).toLowerCase()] ?? 'application/octet-stream',
     });
     response.end(content);
     return true;

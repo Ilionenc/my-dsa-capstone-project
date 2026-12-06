@@ -1,0 +1,219 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #19232f;
+  background: #f5f7fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+a {
+  color: #0759a5;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #f0a51b;
+  outline-offset: 3px;
+}
+
+.site-header {
+  background: #102a43;
+  color: white;
+  padding: 1rem max(1rem, calc((100% - 1100px) / 2));
+}
+
+.brand {
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.page {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 2rem auto;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+}
+
+.filters,
+.panel {
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid #d6dee8;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgb(16 42 67 / 6%);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  align-items: end;
+  margin: 1.5rem 0;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+label {
+  font-weight: 650;
+}
+
+input,
+select,
+button {
+  min-height: 44px;
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #9aabba;
+  border-radius: 6px;
+  background: white;
+}
+
+button,
+.button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #0759a5;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  background: #06447e;
+}
+
+button:disabled {
+  background: #778899;
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  border: 1px solid #789;
+  background: white;
+  color: #19232f;
+}
+
+.button-secondary:hover {
+  background: #edf2f7;
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.event-card,
+.tier-card {
+  padding: 1.25rem;
+  border: 1px solid #d6dee8;
+  border-radius: 12px;
+  background: white;
+}
+
+.event-card h2,
+.tier-card h3 {
+  margin-top: 0;
+}
+
+.eyebrow {
+  color: #526579;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.event-price {
+  color: #102a43;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+#ticket-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+#ticket-tiers > h2 {
+  grid-column: 1 / -1;
+}
+
+.tier-sold-out {
+  border-color: #b42318;
+  background: #fff5f4;
+}
+
+.tier-sold-out p:last-child {
+  color: #b42318;
+  font-weight: 750;
+}
+
+#booking-form,
+#checkout {
+  max-width: 650px;
+  margin: 1.5rem 0;
+}
+
+#booking-form button,
+#payment-form button {
+  margin-top: 1rem;
+}
+
+#events-status,
+#event-status,
+#payment-status {
+  min-height: 1.5em;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .page {
+    width: min(100% - 1.25rem, 1100px);
+    margin: 1.25rem auto;
+  }
+
+  .filters,
+  .panel {
+    padding: 1rem;
+  }
+}
