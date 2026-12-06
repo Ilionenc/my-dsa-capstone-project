@@ -1,12 +1,14 @@
 import { createServer } from 'node:http';
 import { config } from './config.js';
 import { createApp } from './http/app.js';
-import { createMemoryRepository } from './repositories/memory.js';
+import { openDatabase } from './db/connection.js';
+import { createSqliteRepository } from './repositories/sqlite.js';
 import { createEventService } from './services/eventService.js';
 import { createBookingService } from './services/bookingService.js';
 import { createMockPaymentGateway } from './lib/mockPaymentGateway.js';
 
-const repository = createMemoryRepository();
+const database = openDatabase();
+const repository = createSqliteRepository(database);
 const paymentGateway = createMockPaymentGateway();
 
 const eventService = createEventService(repository);

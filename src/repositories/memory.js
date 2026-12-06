@@ -18,6 +18,14 @@ export function createMemoryRepository() {
       return [...events.values()];
     },
 
+  async reserveSeats(tierId, quantity) {
+  const tier = tiers.get(tierId);
+  if (!tier || tier.sold + quantity > tier.capacity) return false;
+
+  tier.sold += quantity;
+  return true;
+  },
+
     async saveTier(tier) {
       tiers.set(tier.id, tier);
       return tier;

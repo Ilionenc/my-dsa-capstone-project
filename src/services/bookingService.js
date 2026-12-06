@@ -26,7 +26,11 @@ export function createBookingService(repository, paymentGateway) {
 
       const attendeeId = requireText(userId, 'userId');
       requireQuantity(quantity);
-      assertSeatsAvailable(tier, quantity);
+
+        const reserved = await repository.reserveSeats(tier.id, quantity);
+        if (!reserved) {
+          throw new DomainError('SOLD_OUT', 'Not enough seats available');
+        }
 
       const amountCents = tier.priceCents * quantity;
       if (!Number.isSafeInteger(amountCents)) {
@@ -52,8 +56,8 @@ export function createBookingService(repository, paymentGateway) {
         createdAt: new Date().toISOString(),
       };
 
-      tier.sold += quantity;
-      await repository.saveTier(tier);
+      
+     
       return repository.saveBooking(booking);
     },
 

@@ -776,3 +776,171 @@ The local `main` branch was confirmed up to date with `origin/main`, and I confi
 
 **What went wrong:**  
 Nothing went wrong.
+
+## Build 5 AI log
+
+### 1. Start Build 5
+
+**What I asked:**  
+I shared the Build 5 prompt. Prompt 1 asks to migrate from the in-memory repository to SQLite, add a schema and connection, implement a SQLite repository, seed the database, and demonstrate the overselling problem without fixing it. Prompt 2 asks to fix overselling with an atomic SQL update and add a regression test.
+
+**What came out:**  
+I was asked to check my branch, Node version, and existing test results before making changes.
+
+**What went wrong:**  
+I was on `main`, not `build-5`. I switched to `build-5` and confirmed the working tree was clean before continuing.
+
+### 2. Check the starting environment
+
+**What I asked:**  
+I shared the output of `git branch --show-current`, `node --version`, and `npm test`.
+
+**What came out:**  
+The baseline test suite passed: 47 tests passed, 0 failed. My Node version was `v22.15.0`, which supports `node:sqlite`.
+
+**What went wrong:**  
+Nothing went wrong after switching to the correct branch.
+
+### 3. Check the repository interface
+
+**What I asked:**  
+I shared the contents of `src/repositories/memory.js`.
+
+**What came out:**  
+The existing repository methods were identified so the SQLite repository could use the same interface: `saveEvent`, `getEventById`, `listEvents`, `saveTier`, `getTierById`, `listTiersByEventId`, `saveBooking`, `getBookingById`, `getBookingByReference`, and `listBookings`.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 4. Add the SQLite schema
+
+**What I asked:**  
+I confirmed that `src/db/schema.sql` was saved.
+
+**What came out:**  
+The schema was designed with tables for users, events, ticket tiers, and bookings. It includes primary keys, foreign keys, unique constraints, and checks, including `sold >= 0 AND sold <= capacity`.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 5. Add and check the SQLite connection
+
+**What I asked:**  
+I confirmed that `src/db/connection.js` was saved and shared the result of opening the database.
+
+**What came out:**  
+The connection module opened a persistent SQLite database, enabled foreign keys, and applied the schema. The database check listed all four tables: `bookings`, `events`, `ticket_tiers`, and `users`.
+
+**What went wrong:**  
+Node printed an experimental warning for `node:sqlite`. This was expected for the installed Node version and did not stop the database from working.
+
+### 6. Implement the SQLite repository
+
+**What I asked:**  
+I confirmed that `src/repositories/sqlite.js` was saved.
+
+**What came out:**  
+I was given an SQLite repository with async methods matching the memory repository. The SQL uses `?` placeholders for values.
+
+**What went wrong:**  
+Nothing went wrong during the initial repository implementation.
+
+### 7. Connect the server and seed the database
+
+**What I asked:**  
+I confirmed that `src/server.js` was changed to create the SQLite connection and repository, and that `scripts/seed.js` plus the `seed` package script were added.
+
+**What came out:**  
+The server was wired to SQLite. The seed script created a published demo event and a ticket tier when the database had no events, and skipped seeding when events already existed.
+
+**What went wrong:**  
+Nothing went wrong. Running `npm run seed` twice showed that the second run skipped because the database already contained an event.
+
+### 8. Reproduce overselling before fixing it
+
+**What I asked:**  
+I added `scripts/oversell-demo.js` and the `oversell` script, then ran `npm run oversell`.
+
+**What came out:**  
+The demo made 50 simultaneous booking requests for a one-seat tier. Before the fix, it reported:
+- 50 requests
+- 50 successful bookings
+- 50 seats across those bookings
+- SQLite tier sold counter: 1
+
+This reproduced the overselling problem: 50 booking records claimed the single seat even though the stored counter was 1.
+
+**What went wrong:**  
+The first implementation allowed several requests to read the same available-seat value before any of them saved their updates. The booking records therefore disagreed with the tier’s sold counter.
+
+### 9. Add an atomic seat reservation
+
+**What I asked:**  
+I followed Prompt 2 and added `reserveSeats` to the SQLite repository, using a conditional SQL update that increases `sold` only when the requested quantity fits within capacity.
+
+**What came out:**  
+The repository method returns `true` when one row was updated and `false` when no row matched the availability condition.
+
+**What went wrong:**  
+Nothing went wrong with the SQL change.
+
+### 10. Update booking and memory repository behavior
+
+**What I asked:**  
+I updated `bookingService.js` to use `repository.reserveSeats` and added a matching `reserveSeats` method to the memory repository.
+
+**What came out:**  
+The booking service now throws `SOLD_OUT` if the repository reports that no seats were reserved. The memory repository supports the same interface so the existing API tests can continue using it.
+
+**What went wrong:**  
+Nothing went wrong; the existing 47 tests passed after this change.
+
+### 11. Show the oversell demo after the fix
+
+**What I asked:**  
+I ran `npm run oversell` again after adding the atomic reservation.
+
+**What came out:**  
+The demo reported:
+- 50 requests
+- 1 successful booking
+- 1 seat across successful bookings
+- SQLite tier sold counter: 1
+
+**What went wrong:**  
+Nothing went wrong. The result matched the one-seat capacity.
+
+### 12. Add the oversell regression test
+
+**What I asked:**  
+I created `test/oversell.test.js` for 50 simultaneous booking attempts against one seat.
+
+**What came out:**  
+The test uses a fresh in-memory SQLite database and asserts exactly 1 successful booking, 49 `SOLD_OUT` errors, a sold counter of 1, and one saved booking.
+
+**What went wrong:**  
+Nothing went wrong. The regression test passed and would fail if the atomic reservation were removed.
+
+### 13. Run the full test suite
+
+**What I asked:**  
+I shared the final `npm test` output.
+
+**What came out:**  
+All 48 tests passed with 0 failures, including the 50-request oversell test.
+
+**What went wrong:**  
+Node printed the experimental `node:sqlite` warning during the test run, but the test passed.
+
+### 14. Check the SQLite event list
+
+**What I asked:**  
+I ran `Invoke-RestMethod http://localhost:3000/api/events` and shared its output.
+
+**What came out:**  
+The API listed the seeded event and two oversell demo events. Each run of the demo creates another event, so repeated demo runs explain the duplicate demo entries.
+
+**What went wrong:**  
+I confirmed persistence across a restart: after stopping and restarting the server, the API still returned the seeded event and both oversell demo events. The demo creates a new event each time it runs, which explains why there are two oversell demo entries.
+
+
