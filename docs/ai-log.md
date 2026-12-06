@@ -243,4 +243,257 @@ What I asked: Switched to a new branch 'build-3'
 What came out:
 You’re on the new build-3 branch. Send me your Build 3 prompt and the relevant Build 3 instructions when you’re ready. I’ll walk you through it step by step while you make the changes.
 
-      
+## Build 3 AI log
+
+### 1. Find the Build 3 prompt
+
+**What I asked:**  
+“With the above attached files for build 3, find the prompt.”
+
+**What came out:**  
+The Build 3 prompt was identified. It requires architecture diagrams, a booking state machine, a small HTTP router and server, a configurable port, tests, and error responses that do not expose stack traces.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 2. Confirm the Build 3 branch
+
+**What I asked:**  
+“How do I know that I am on my build 3 branch?”
+
+**What came out:**  
+I was told to check the branch name in my terminal. I confirmed that I was on the Build 3 branch.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 3. Create the architecture document
+
+**What I asked:**  
+“I have created and added the file `docs/architecture.md` and saved it.”
+
+**What came out:**  
+I was guided to add the layers diagram and a sentence describing what each layer may and may not do.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 4. Add the data model diagram
+
+**What I asked:**  
+“Done, let’s add the booking life cycle diagram.”
+
+**What came out:**  
+I was given a Mermaid entity relationship diagram for users, events, ticket tiers, and bookings to add to `docs/architecture.md`.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 5. Add the booking life cycle diagram
+
+**What I asked:**  
+“Done, let’s move on to the booking state machine.”
+
+**What came out:**  
+I was given a Mermaid state diagram showing the allowed booking status transitions and the final states.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 6. Create the booking state machine
+
+**What I asked:**  
+“Done, let’s move on to the booking state machine.”
+
+**What came out:**  
+I was guided to create `src/domain/bookingStateMachine.js` with `canTransition` and `assertTransition`.
+
+**What went wrong:**  
+The first suggested `DomainError` call used the wrong argument order for my project’s constructor.
+
+### 7. Correct the DomainError argument order
+
+**What I asked:**  
+“These are my `errors.js` codes: `DomainError` takes `(code, message, details = {})`.”
+
+**What came out:**  
+The `assertTransition` error was corrected to pass `'INVALID_TRANSITION'` first, followed by the message.
+
+**What went wrong:**  
+The original code example assumed the constructor took `(message, code)`. Checking my existing `errors.js` revealed the mismatch, and the call was corrected.
+
+### 8. Check the state machine functions
+
+**What I asked:**  
+I shared my `canTransition` and `assertTransition` functions for review.
+
+**What came out:**  
+I was told the functions were correct, provided the import and transition table were also present.
+
+**What went wrong:**  
+Nothing went wrong after correcting the constructor argument order.
+
+### 9. Ask where to paste the transition table
+
+**What I asked:**  
+“Where do I paste this: `import { DomainError } ...` and the transitions object?”
+
+**What came out:**  
+I was told to put the import at the top of `src/domain/bookingStateMachine.js`, followed by the transitions object, then the two exported functions.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 10. Write booking state machine tests
+
+**What I asked:**  
+“Done. Write the tests for every allowed and illegal move.”
+
+**What came out:**  
+I was given tests for all allowed transitions and representative illegal transitions, including unknown state names.
+
+**What went wrong:**  
+The test file was initially created in `src/domain/test` instead of the project’s top-level `test` folder. Node then looked for the module at an incorrect path.
+
+### 11. Fix the state machine test location
+
+**What I asked:**  
+I shared the `ERR_MODULE_NOT_FOUND` output from `npm test`.
+
+**What came out:**  
+I was told to move `bookingStateMachine.test.js` into the project’s top-level `test` folder and check the relative import.
+
+**What went wrong:**  
+The test file was in the wrong folder. After moving it, all 39 tests passed.
+
+### 12. Create the HTTP router
+
+**What I asked:**  
+I continued with the router step and confirmed the file was ready.
+
+**What came out:**  
+I was guided to create `src/http/router.js` with method/path matching and support for named `:params`.
+
+**What went wrong:**  
+Nothing went wrong in the router implementation.
+
+### 13. Write router tests
+
+**What I asked:**  
+I confirmed the router file was ready and then added the router tests.
+
+**What came out:**  
+I was given tests for matching a method and exact path, extracting a named parameter, and rejecting a wrong method or path.
+
+**What went wrong:**  
+The first test run could not find `src/http/router.js` because the file had not been saved in the expected location. After correcting the file location, all 42 tests passed.
+
+### 14. Create the HTTP app
+
+**What I asked:**  
+I created `src/http/app.js` and shared the contents of `src/domain/validation.js` and `src/http/router.js`.
+
+**What came out:**  
+I was given an HTTP app using `node:http`, including `/health`, JSON responses, JSON error handling, and static file serving constrained to `public/`.
+
+**What went wrong:**  
+Nothing went wrong when creating the file.
+
+### 15. Test the real `/health` request
+
+**What I asked:**  
+I said `src/http/app.js` was saved.
+
+**What came out:**  
+I was given a `node:test` test that starts a temporary HTTP server, requests `/health`, checks the JSON response, and closes the server.
+
+**What went wrong:**  
+Nothing went wrong. The test passed.
+
+### 16. Test unknown API routes and malformed JSON
+
+**What I asked:**  
+I was guided to add tests for an unknown `/api` route and malformed JSON.
+
+**What came out:**  
+I added tests expecting JSON 404 and JSON 400 responses.
+
+**What went wrong:**  
+The malformed JSON test initially received 404 instead of 400. The app checked for a matching route before parsing the request body. I moved body parsing before the route-match branch; the test then passed.
+
+### 17. Test static path safety
+
+**What I asked:**  
+I shared the static-file serving function and confirmed I was ready to move forward.
+
+**What came out:**  
+I was asked to add a traversal test to make sure the server did not serve a file outside `public/`.
+
+**What went wrong:**  
+The pasted regular expression looked altered in chat, so I checked the actual line in VS Code. The path safety test later passed.
+
+### 18. Configure and start the server
+
+**What I asked:**  
+I created `src/config.js` and `src/server.js`.
+
+**What came out:**  
+I was given configuration code using `PORT` with a default of `3000`, server startup code, and instructions to add a `start` script to `package.json`.
+
+**What went wrong:**  
+My first `/health` request could not connect because the server was not running in a terminal at that time. I started it with `npm start`, kept that terminal open, and sent the request from another terminal.
+
+### 19. Verify the server and run tests
+
+**What I asked:**  
+I reported that the `/health` request displayed `status: ok`, then shared the test output.
+
+**What came out:**  
+The server response confirmed `/health` worked. The test suite passed, and I was guided to check static file path safety.
+
+**What went wrong:**  
+Nothing went wrong after keeping the server running while making the request.
+
+### 20. Investigate a blank terminal
+
+**What I asked:**  
+“I cannot see what is being displayed in my terminal; it is running but seeing blank.”
+
+**What came out:**  
+I was told to stop a running server with Ctrl+C or open a new terminal, confirm the terminal was in the project folder, and rerun the test command.
+
+**What went wrong:**  
+The terminal display was blank until I shut down and restarted my laptop. After restarting, output appeared normally.
+
+### 21. Confirm the final Build 3 tests
+
+**What I asked:**  
+I shared the final `npm test` output.
+
+**What came out:**  
+The full suite passed: 46 tests, 0 failures. This included the HTTP health check, JSON 404, malformed JSON 400, static path safety, router tests, and booking state machine tests.
+
+**What went wrong:**  
+Nothing went wrong in the final test run.
+
+### 22. Check Git status and prepare to commit
+
+**What I asked:**  
+I shared `git status` showing Build 3 files staged and `docs/ai-log.md` and `docs/build-1.md` unstaged.
+
+**What came out:**  
+I was told to keep the unrelated documentation files unstaged, confirm the `start` script was included, and commit only the staged Build 3 files.
+
+**What went wrong:**  
+Nothing went wrong with staging Build 3. Git showed two separate documentation files still modified and unstaged.
+
+### 23. Push Build 3
+
+**What I asked:**  
+I shared the later `git status`, which showed no staged changes and only `docs/ai-log.md` and `docs/build-1.md` modified.
+
+**What came out:**  
+I was told the Build 3 commit likely succeeded and given the command `git push -u origin build-3` to publish it.
+
+**What went wrong:**  
+Nothing went wrong with the Build 3 files shown by that status. The two documentation changes remained unstaged and were not included in the commit.      
