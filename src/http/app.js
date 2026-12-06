@@ -77,12 +77,93 @@ async function serveStaticFile(requestPath, response) {
   }
 }
 
-export function createApp() {
+
+export function createApp({ eventService, bookingService } = {}) {
   const router = createRouter();
 
   router.add('GET', '/health', (_request, _body, _params) => ({
     statusCode: 200,
     body: { status: 'ok' },
+  }));
+
+    router.add('POST', '/api/events', async (request, body) => ({
+  statusCode: 201,
+  body: await eventService.createEvent({
+    ...body,
+    organizerId: request.headers['x-user-id'],
+  }),
+}));
+
+  router.add('POST', '/api/events/:id/tiers', async (_request, body, params) => ({
+    statusCode: 201,
+    body: await eventService.addTier(params.id, body),
+  }));
+
+  router.add('POST', '/api/events/:id/publish', async (_request, _body, params) => ({
+    statusCode: 200,
+    body: await eventService.publishEvent(params.id),
+  }));
+
+  router.add('POST', '/api/events/:id/unpublish', async (_request, _body, params) => ({
+    statusCode: 200,
+    body: await eventService.unpublishEvent(params.id),
+  }));
+
+  router.add('GET', '/api/events', async (request) => {
+    const query = new URL(request.url, 'http://localhost').searchParams;
+    const criteria = {};
+
+    for (const key of ['q', 'city', 'from', 'to']) {
+      if (query.has(key)) criteria[key] = query.get(key);
+    }
+
+    if (query.has('maxPriceCents')) {
+      const rawPrice = query.get('maxPriceCents');
+      criteria.maxPriceCents = Number(rawPrice);
+
+      if (rawPrice.trim() === '' || !Number.isSafeInteger(criteria.maxPriceCents)) {
+        throw new DomainError('VALIDATION', 'maxPriceCents must be a whole number of cents');
+      }
+    }
+
+    if (query.has('onlyAvailable')) {
+      const value = query.get('onlyAvailable');
+      if (value !== 'true' && value !== 'false') {
+        throw new DomainError('VALIDATION', 'onlyAvailable must be true or false');
+      }
+      criteria.onlyAvailable = value === 'true';
+    }
+
+    return {
+      statusCode: 200,
+      body: await eventService.listEvents(criteria, query.get('sortBy') ?? 'date'),
+    };
+  });
+
+  router.add('POST', '/api/bookings', async (request, body) => ({
+    statusCode: 201,
+    body: await bookingService.bookTickets(
+      body?.tierId,
+      request.headers['x-user-id'],
+      body?.quantity,
+    ),
+  }));
+
+  router.add('POST', '/api/bookings/:reference/pay', async (request, body, params) => ({
+    statusCode: 200,
+    body: await bookingService.payBooking(
+      params.reference,
+      request.headers['x-user-id'],
+      { decline: body?.decline === true },
+    ),
+  }));
+
+  router.add('POST', '/api/bookings/:reference/cancel', async (request, _body, params) => ({
+    statusCode: 200,
+    body: await bookingService.cancelBooking(
+      params.reference,
+      request.headers['x-user-id'],
+    ),
   }));
 
   return async function app(request, response) {
@@ -115,9 +196,15 @@ export function createApp() {
         });
       }
     } catch (error) {
-      const statusCode = error.code === 'BAD_JSON' ? 400
-        : error.code === 'PAYLOAD_TOO_LARGE' ? 413
-          : 500;
+     const statusCode = error.code === 'BAD_JSON' || error.code === 'VALIDATION' ? 400
+  : error.code === 'PAYLOAD_TOO_LARGE' ? 413
+    : error.code === 'NOT_FOUND' ? 404
+      : error.code === 'FORBIDDEN' ? 403
+        : error.code === 'PAYMENT_DECLINED' ? 402
+          : error.code === 'SOLD_OUT'
+            || error.code === 'INVALID_STATE'
+            || error.code === 'INVALID_TRANSITION' ? 409
+              : 500;
       sendJson(response, statusCode, {
         error: {
           code: error.code ?? 'INTERNAL_ERROR',
