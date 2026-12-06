@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="View event details and book tickets">
+    <title>Event details | Ticketing</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/event.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Event Tickets</a>
+    </header>
+
+    <main class="page">
+      <p><a href="/">← Browse events</a></p>
+
+      <p id="event-status" role="status" aria-live="polite"></p>
+      <section id="event-details" aria-live="polite"></section>
+      <section id="ticket-tiers" aria-label="Ticket tiers"></section>
+
+      <form id="booking-form" class="panel">
+        <h2>Choose tickets</h2>
+
+        <div class="field">
+          <label for="tier">Ticket tier</label>
+          <select id="tier" name="tierId" required></select>
+        </div>
+
+        <div class="field">
+          <label for="quantity">Quantity</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="10" value="1" required>
+        </div>
+
+        <button id="book-button" class="button" type="submit">Continue to checkout</button>
+      </form>
+
+      <section id="checkout" class="panel" hidden>
+        <h2>Checkout</h2>
+        <p id="booking-summary"></p>
+        <p>Seats held for: <strong id="countdown" role="timer" aria-live="off"></strong></p>
+        <p id="payment-status" role="status" aria-live="polite"></p>
+
+        <form id="payment-form">
+          <div class="field">
+            <label for="payment-token">Mock payment option</label>
+            <select id="payment-token" name="paymentToken" required>
+              <option value="tok_success">Successful mock payment</option>
+              <option value="tok_declined">Declined mock payment</option>
+            </select>
+          </div>
+
+          <button class="button" type="submit">Pay now</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

@@ -944,3 +944,191 @@ The API listed the seeded event and two oversell demo events. Each run of the de
 I confirmed persistence across a restart: after stopping and restarting the server, the API still returned the seeded event and both oversell demo events. The demo creates a new event each time it runs, which explains why there are two oversell demo entries.
 
 
+## Build 6 AI log
+
+### 1. Start Build 6
+
+**What I asked:**  
+I shared the Build 6 prompt to create a plain HTML, CSS, and browser JavaScript website using mock data. It requires event search and filters, event details, ticket booking, a checkout countdown, and mock payment with retry after a decline.
+
+**What came out:**  
+I was asked to check the branch and working tree, run the existing tests, and share the API examples so the mock API could match the documented response shapes.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 2. Check the starting branch and tests
+
+**What I asked:**  
+I shared the result of `git status`, `npm test`, and `node --version`.
+
+**What came out:**  
+I was on `build-6`, the working tree was clean, Node was `v22.15.0`, and the baseline suite passed: 48 tests, 0 failures.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 3. Check API response shapes
+
+**What I asked:**  
+I pasted `docs/api-examples.md`.
+
+**What came out:**  
+The API examples showed that event lists are returned as `{ events: [...] }`, event details include tiers and seats left, bookings have a reference, and mock payment uses `paymentToken` values such as `tok_success` and `tok_declined`.
+
+**What went wrong:**  
+The previous Build 4 API used a `decline` flag, while the Build 6 API examples use payment tokens. The frontend mock API was written to follow the documented payment-token format.
+
+### 4. Check Build 6 screen criteria
+
+**What I asked:**  
+I shared the acceptance criteria and screen checks from `docs/build-6.md`.
+
+**What came out:**  
+The screen must support searching, filtering, sorting, browsing ticket tiers, blocking sold-out tiers, showing a checkout hold countdown, and allowing another payment attempt after a decline.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 5. Serve browser modules and styles correctly
+
+**What I asked:**  
+I confirmed that the browser pages needed to load JavaScript ES modules and CSS from the existing Node server.
+
+**What came out:**  
+I was guided to update `src/http/app.js` so static files use the correct MIME types for HTML, CSS, and JavaScript.
+
+**What went wrong:**  
+The earlier server served non-HTML static files as `application/octet-stream`, which could prevent browser modules and stylesheets from loading. The static-file content type mapping was updated.
+
+### 6. Create the home page
+
+**What I asked:**  
+I confirmed that `public/index.html` was saved.
+
+**What came out:**  
+I was given a home page structure with labeled controls for search, city, maximum price, and sorting, plus a region for event cards.
+
+**What went wrong:**  
+Nothing went wrong while creating the page.
+
+### 7. Create the event details page
+
+**What I asked:**  
+I confirmed that `public/event.html` was saved.
+
+**What came out:**  
+I was given an event details and checkout page structure with labeled tier and quantity controls, payment selection, a checkout summary, and a countdown display.
+
+**What went wrong:**  
+Nothing went wrong while creating the page.
+
+### 8. Create the DOM helper and price formatter
+
+**What I asked:**  
+I confirmed that `public/js/ui.js` was created and later that the shared price formatter was added.
+
+**What came out:**  
+The helper builds DOM nodes and text without using `innerHTML`. The shared formatter displays whole-cent prices as Nigerian naira, for example, `250000` cents as `₦2,500`.
+
+**What went wrong:**  
+The first browser load showed that `home.js` imported `formatPrice`, but `ui.js` did not export it. I added the exported formatter to the correct `public/js/ui.js` file, saved, and hard-reloaded the page.
+
+### 9. Add mock events and API functions
+
+**What I asked:**  
+I confirmed that `mockData.js` and `api.js` were saved.
+
+**What came out:**  
+The mock data contains published events and includes a sold-out VIP tier. The API module exports `listEvents`, `getEvent`, `createBooking`, and `pay`, returns promises, and keeps page data access in one module.
+
+**What went wrong:**  
+Nothing went wrong after correcting the missing `formatPrice` export.
+
+### 10. Add page behavior and styling
+
+**What I asked:**  
+I confirmed that `home.js`, `event.js`, and `public/css/styles.css` were created.
+
+**What came out:**  
+The home page renders event cards and supports combined filters. The event page displays tiers, limits booking quantities, opens checkout with a countdown, and supports the mock payment choices. The stylesheet includes a clear sold-out style and focus indicators.
+
+**What went wrong:**  
+The stylesheet was created at `public/css/styles.css`, while the HTML initially referenced `/styles.css`. The stylesheet links were corrected to `/css/styles.css`.
+
+### 11. View the home page in the browser
+
+**What I asked:**  
+I shared a screenshot of the page opened at `localhost:3000`.
+
+**What came out:**  
+The page loaded with its header and filter controls. The search field contained “Birth,” which did not match either mock event. Clearing the search displayed two events.
+
+**What went wrong:**  
+Initially no event cards appeared because the search query did not match the mock data. Clearing the filter resolved it. The browser also requested `/favicon.ico` and received 404; this did not affect the website.
+
+### 12. Fix event page module loading
+
+**What I asked:**  
+I shared the browser console error that `home.js` could not import the named export `formatPrice` from `ui.js`.
+
+**What came out:**  
+I was guided to check the correct file path, add `export function formatPrice(...)` at the top level of `public/js/ui.js`, save, and hard-reload the browser.
+
+**What went wrong:**  
+The formatter was missing from the served `ui.js` module. Adding the export resolved the error, and the page displayed “2 events found.”
+
+### 13. Check sold-out tiers and booking
+
+**What I asked:**  
+I shared screenshots of the Lagos Tech Meetup page and its ticket picker.
+
+**What came out:**  
+The page displayed the General tier with 65 seats left and the VIP tier clearly marked “Sold out.” The booking button remained disabled until a tier was selected. Selecting General allowed the booking flow to continue.
+
+**What went wrong:**  
+The disabled button was expected before selecting a tier; it was not a booking defect.
+
+### 14. Check declined payment and retry
+
+**What I asked:**  
+I reported that “Pay now” was not working.
+
+**What came out:**  
+I was guided to check that checkout and its countdown appeared after booking, then test the declined token. The page displayed: “Payment was declined. Choose the successful mock payment option and try again.” The checkout stayed open so I could retry, and successful payment later confirmed booking `MOCK0001`.
+
+**What went wrong:**  
+At first, the payment button appeared disabled and the countdown was not visible, so the booking flow was restarted from the event page. The browser console also displayed an asynchronous listener/channel message; the payment flow later worked, and the declined and successful results were confirmed.
+
+### 15. Check combined filters
+
+**What I asked:**  
+I said each filter behaved as expected, though I initially thought one search had to be selected at a time.
+
+**What came out:**  
+It was clarified that the sort menu selects one sort mode at a time, while the search, city, and maximum-price filters can be combined. I confirmed that combined filtering worked.
+
+**What went wrong:**  
+Nothing went wrong; this was a clarification about how filters and sorting are intended to work.
+
+### 16. Fix the displayed seat count after booking
+
+**What I asked:**  
+Before running `npm test`, I noticed the General seats-left count did not decrease after booking.
+
+**What came out:**  
+I was guided to refresh the event data from the mock API after a booking succeeds, then rerender the event page.
+
+**What went wrong:**  
+The mock API updated its source data, but the event page was displaying an earlier copied event object. Refreshing the event via `getEvent` after booking fixed the displayed count. I confirmed the seat count decreased.
+
+### 17. Run the final tests
+
+**What I asked:**  
+I shared the `npm test` output after the browser changes.
+
+**What came out:**  
+The full test suite passed: 48 tests, 0 failures.
+
+**What went wrong:**  
+Nothing went wrong in the final test run.
