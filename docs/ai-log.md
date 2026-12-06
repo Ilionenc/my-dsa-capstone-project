@@ -497,3 +497,282 @@ I was told the Build 3 commit likely succeeded and given the command `git push -
 
 **What went wrong:**  
 Nothing went wrong with the Build 3 files shown by that status. The two documentation changes remained unstaged and were not included in the commit.      
+
+
+
+## Build 4 AI log
+
+### 1. Start Build 4
+
+**What I asked:**  
+I shared the Build 4 prompt: build a REST API in plain JavaScript with an in-memory repository, event and booking services, a mock payment gateway, API routes, curl examples, and real HTTP tests.
+
+**What came out:**  
+I was asked to run the existing tests first and share the Build 4 acceptance criteria and architecture layer rules before coding.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 2. Check the existing tests
+
+**What I asked:**  
+I shared the `npm test` output from the start of Build 4.
+
+**What came out:**  
+The baseline was confirmed green: 46 tests passed and 0 failed.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 3. Share Build 4 acceptance criteria
+
+**What I asked:**  
+I shared the S07 payment criteria and noted that the S04 and S06 criteria referred to Build 2.
+
+**What came out:**  
+I was asked to provide the S04 and S06 criteria from `docs/build-2.md`.
+
+**What went wrong:**  
+The S04 section was still an empty class-work placeholder. We proceeded with sensible defaults: publishing an event with at least one tier, unpublishing a published event, and rejecting publication when the event has no tiers.
+
+### 4. Share the architecture layer rules
+
+**What I asked:**  
+I shared the architecture rules: routes call services, services call domain rules and repositories, and layers do not call upwards.
+
+**What came out:**  
+The layer responsibilities were confirmed, and I was asked for the existing inventory implementation before adding the repository.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 5. Share the S04 and S06 criteria
+
+**What I asked:**  
+I shared the S04 placeholder and the S06 booking rules: bookings must use whole cents, quantities must be 1–10, and a failed sold-out booking must change nothing.
+
+**What came out:**  
+Sensible S04 criteria were proposed based on the existing Build 2 behavior.
+
+**What went wrong:**  
+S04 did not contain three written criteria, so we used the agreed sensible defaults.
+
+### 6. Share inventory code
+
+**What I asked:**  
+I pasted a file that I thought was `src/domain/inventory.js`.
+
+**What came out:**  
+It was identified as an inventory test file, not the implementation. I was shown how to open `src/domain/inventory.js` in VS Code.
+
+**What went wrong:**  
+I initially copied the wrong file. I then pasted the actual inventory implementation.
+
+### 7. Create the memory repository
+
+**What I asked:**  
+I shared the current inventory implementation and confirmed `src/repositories/memory.js` was created.
+
+**What came out:**  
+I was given an in-memory repository with async methods for saving and retrieving events, tiers, and bookings. It uses Maps and keeps its storage inside the repository.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 8. Start the event service
+
+**What I asked:**  
+I confirmed `memory.js` was ready and shared the event search and sorting source.
+
+**What came out:**  
+The search and sorting APIs were identified. I was guided to create `src/services/eventService.js`.
+
+**What went wrong:**  
+I first pasted `eventSearch.js` when asked for both search and sorting files. I then shared `sorting.js` separately.
+
+### 9. Create the event service
+
+**What I asked:**  
+I confirmed `eventService.js` was created.
+
+**What came out:**  
+I was given service code for creating events and tiers, publishing and unpublishing events, and listing published events using the existing domain search and sorting rules.
+
+**What went wrong:**  
+Nothing went wrong during this step.
+
+### 10. Create the booking service
+
+**What I asked:**  
+I confirmed `bookingService.js` was created.
+
+**What came out:**  
+I was given service code for booking tickets, paying, and cancelling. It validates inputs, checks event publication and tier capacity, uses the booking state machine, verifies booking ownership, and calls an injected payment gateway.
+
+**What went wrong:**  
+Nothing went wrong during this step.
+
+### 11. Create the mock payment gateway
+
+**What I asked:**  
+I confirmed the `src/lib` folder and `mockPaymentGateway.js` file were created.
+
+**What came out:**  
+I was given an async gateway that returns success or a decline based on a flag and never receives a card number.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 12. Connect dependencies in the server
+
+**What I asked:**  
+I pasted my existing `src/server.js`.
+
+**What came out:**  
+I was guided to create the in-memory repository, payment gateway, and services in `server.js`, then pass the services into `createApp`.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 13. Add API routes
+
+**What I asked:**  
+I pasted my existing `src/http/app.js`.
+
+**What came out:**  
+I was guided to add routes for creating events and tiers, publishing and unpublishing, searching events, booking, paying, and cancelling. The routes pass `x-user-id` to the services and keep business rules in the service layer.
+
+**What went wrong:**  
+The first API test reported 404 for event creation because the POST API route was missing from the app code at that point. I added the route registrations inside `createApp`.
+
+### 14. Run the API test
+
+**What I asked:**  
+I shared the result showing the Build 4 API integration test failed while the older 46 tests still passed.
+
+**What came out:**  
+The failure was traced to the request for `POST /api/events`, which returned 404 instead of 201. I was guided to check the route registration and add the missing API routes.
+
+**What went wrong:**  
+The test initially failed because the route was not registered. After adding the route code and saving `app.js`, the test progressed further.
+
+### 15. Correct the HTTP status for unauthorized payment
+
+**What I asked:**  
+I shared a test result where the wrong attendee’s payment request returned 500 instead of the expected 403.
+
+**What came out:**  
+The app’s error handler was updated to map `FORBIDDEN` to HTTP 403, `PAYMENT_DECLINED` to 402, validation errors to 400, and other domain errors to appropriate status codes while keeping the common JSON error shape.
+
+**What went wrong:**  
+The app initially mapped only bad JSON and oversized payload errors. Other domain errors fell through to 500. Adding the missing mappings fixed the test.
+
+### 16. Confirm the API tests
+
+**What I asked:**  
+I shared the updated test results after correcting the error mapping.
+
+**What came out:**  
+The full suite passed: 47 tests, 0 failures.
+
+**What went wrong:**  
+Nothing went wrong after the error mapping was fixed.
+
+### 17. Create API examples
+
+**What I asked:**  
+I created `docs/api-examples.md` and asked for help understanding how to replace `EVENT_ID`, `TIER_ID`, and `BOOKING_REFERENCE`.
+
+**What came out:**  
+I was given curl examples for creating an event and tier, publishing, searching, booking, trying a declined payment, retrying successfully, cancelling, and unpublishing. I was shown that each placeholder should be replaced by the ID or reference returned by the earlier request.
+
+**What went wrong:**  
+The initial curl JSON command failed in PowerShell with `BAD_JSON`.
+
+### 18. Send JSON from PowerShell
+
+**What I asked:**  
+I shared the `BAD_JSON` error from the first curl request.
+
+**What came out:**  
+I was guided to use PowerShell’s `Invoke-RestMethod` with `ConvertTo-Json`, which successfully created the event.
+
+**What went wrong:**  
+PowerShell passed the curl JSON body in a form the server could not parse. Using `Invoke-RestMethod` and `ConvertTo-Json -Compress` corrected it.
+
+### 19. Add a tier and publish the event
+
+**What I asked:**  
+I shared the event creation response and then the tier creation response.
+
+**What came out:**  
+I was guided to use the saved event ID to create the tier, then publish the event. The event status displayed `published`.
+
+**What went wrong:**  
+At one point I pasted two PowerShell commands together, causing a parser error. Running each command at a separate prompt fixed it.
+
+### 20. Book tickets and fix the tier ID
+
+**What I asked:**  
+I shared a 400 Bad Request while trying to book tickets.
+
+**What came out:**  
+I was guided to inspect the JSON request body and the API error. The body showed `"tierId":null`, and the server reported `VALIDATION: tierId is required`.
+
+**What went wrong:**  
+The tier ID variable was empty in the current PowerShell session, and `$tier.id` was not correctly inserted into the hashtable. I assigned the known tier ID to `$tierId`, checked the generated JSON, and then submitted the booking successfully.
+
+### 21. Pay for the booking
+
+**What I asked:**  
+I shared the pending booking response.
+
+**What came out:**  
+I was guided to send a payment request using the booking reference and the same `x-user-id`. The response status became `paid`.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 22. Run final tests and stage Build 4
+
+**What I asked:**  
+I shared the final test results and then the `git status` output.
+
+**What came out:**  
+The full suite passed: 47 tests and 0 failures. I was guided to stage the Build 4 API, service, repository, gateway, documentation, and test files, including `docs/ai-log.md`.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 23. Commit and push Build 4
+
+**What I asked:**  
+I shared the staged file list, then asked what `git push -u origin build-4` means and shared its output.
+
+**What came out:**  
+I was guided to commit the staged Build 4 work and push the `build-4` branch. The push succeeded and Git printed a link to create the pull request.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 24. Create and merge the Build 4 pull request
+
+**What I asked:**  
+I asked for a pull request description and later confirmed the pull request was merged successfully.
+
+**What came out:**  
+I was given a suggested title and description. After the merge, I was guided to fetch from GitHub, switch to `main`, pull the merged changes, and create the next branch.
+
+**What went wrong:**  
+Nothing went wrong.
+
+### 25. Update main and start Build 5
+
+**What I asked:**  
+I shared the successful fetch and pull output, then confirmed the new branch name `build-5`.
+
+**What came out:**  
+The local `main` branch was confirmed up to date with `origin/main`, and I confirmed I was starting Build 5 on its own branch.
+
+**What went wrong:**  
+Nothing went wrong.
