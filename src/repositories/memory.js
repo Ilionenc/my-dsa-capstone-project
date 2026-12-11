@@ -3,8 +3,30 @@ export function createMemoryRepository() {
   const tiers = new Map();
   const bookings = new Map();
   const bookingsByReference = new Map();
+  const users = new Map();
+  const usersByEmail = new Map();
 
   return {
+  async saveUser(user) {
+  const existing = usersByEmail.get(user.email);
+
+  if (existing && existing.id !== user.id) {
+    throw new Error('A user with that email already exists.');
+  }
+
+  users.set(user.id, user);
+  usersByEmail.set(user.email, user);
+  return user;
+},
+
+  async getUserByEmail(email) {
+    return usersByEmail.get(email);
+  },
+
+  async getUserById(id) {
+    return users.get(id);
+  },
+
     async saveEvent(event) {
       events.set(event.id, event);
       return event;
@@ -56,5 +78,10 @@ export function createMemoryRepository() {
     async listBookings() {
       return [...bookings.values()];
     },
+
+    async listBookingsByUserId(userId) {
+    return [...bookings.values()].filter((booking) => booking.userId === userId);
+},
+
   };
 }

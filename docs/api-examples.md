@@ -3,12 +3,63 @@
 Start the API with `npm start`. These examples use `curl` syntax and assume the
 server is running at `http://localhost:3000`.
 
+
+## Authentication
+
+Sign up once for an organizer account and once for an attendee account. Each
+response includes a `token`. Use the organizer token for event changes and the
+attendee token for booking actions.
+
+```sh
+curl -X POST http://localhost:3000/api/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ORGANIZER_EMAIL","password":"YOUR_PASSWORD","role":"organizer"}'
+```
+
+```sh
+curl -X POST http://localhost:3000/api/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ATTENDEE_EMAIL","password":"YOUR_PASSWORD","role":"attendee"}'
+```
+
+The response has this shape:
+
+```json
+{
+  "user": { "id": "…", "email": "…", "role": "organizer" },
+  "token": "TOKEN_FROM_RESPONSE"
+}
+```
+
+Copy each response token into a shell variable for the following examples.
+These are placeholders; do not save a real token in this document.
+
+```sh
+ORGANIZER_TOKEN="paste-organizer-token-here"
+ATTENDEE_TOKEN="paste-attendee-token-here"
+```
+
+To log in again later, send the registered email and password to:
+
+```sh
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"YOUR_EMAIL","password":"YOUR_PASSWORD"}'
+```
+
+Protected requests use the matching token like this:
+
+```sh
+-H "Authorization: Bearer $ORGANIZER_TOKEN"
+-H "Authorization: Bearer $ATTENDEE_TOKEN"
+```
+
 ## 1. Create an event
 
 ```sh
 curl -X POST http://localhost:3000/api/events \
   -H "Content-Type: application/json" \
-  -H "x-user-id: organizer-1" \
+  -H "Authorization: Bearer $ORGANIZER_TOKEN" \
   -d '{"title":"Lagos Music Night","city":"Lagos","venue":"Central Hall","startsAt":"2027-01-15T18:00:00Z"}'
 ```
 
@@ -17,9 +68,10 @@ Copy the event's `id` from the response.
 ## 2. Add a ticket tier
 
 ```sh
-curl -X POST http://localhost:3000/api/events/EVENT_ID/tiers \
+curl -s -X POST http://localhost:3000/api/events/$EVENT_ID/tiers \
   -H "Content-Type: application/json" \
-  -d '{"name":"General","priceCents":25000,"capacity":100}'
+  -H "Authorization: Bearer $ORGANIZER_TOKEN" \
+  -d '{"name":"General","priceCents":250000,"capacity":100}'
 ```
 
 Copy the tier's `id` from the response. `priceCents` is a whole number of cents.
@@ -44,7 +96,7 @@ and `onlyAvailable`.
 ```sh
 curl -X POST http://localhost:3000/api/bookings \
   -H "Content-Type: application/json" \
-  -H "x-user-id: attendee-1" \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN" \
   -d '{"tierId":"TIER_ID","quantity":2}'
 ```
 
@@ -55,7 +107,7 @@ Copy the booking's `reference` from the response. A new booking is pending.
 ```sh
 curl -X POST http://localhost:3000/api/bookings/BOOKING_REFERENCE/pay \
   -H "Content-Type: application/json" \
-  -H "x-user-id: attendee-1" \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN" \
   -d '{"decline":true}'
 ```
 
@@ -67,7 +119,7 @@ The mock gateway does not accept or receive a card number.
 ```sh
 curl -X POST http://localhost:3000/api/bookings/BOOKING_REFERENCE/pay \
   -H "Content-Type: application/json" \
-  -H "x-user-id: attendee-1" \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN" \
   -d '{}'
 ```
 
@@ -80,7 +132,7 @@ Use the reference for a pending booking:
 
 ```sh
 curl -X POST http://localhost:3000/api/bookings/BOOKING_REFERENCE/cancel \
-  -H "x-user-id: attendee-1"
+  -H "Authorization: Bearer $ATTENDEE_TOKEN"
 ```
 
 ## 9. Unpublish an event

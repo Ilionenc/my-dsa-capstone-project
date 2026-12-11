@@ -21,21 +21,22 @@ test('50 simultaneous bookings for one seat give 1 success and 49 SOLD_OUT', asy
     createMockPaymentGateway(),
   );
 
-  const event = await eventService.createEvent({
-    organizerId: 'oversell-test-organizer',
-    title: 'One Seat Test',
-    city: 'Lagos',
-    venue: 'Test Hall',
-    startsAt: '2027-06-03T17:00:00Z',
-  });
+  const organizerId = 'oversell-test-organizer';
 
-  const tier = await eventService.addTier(event.id, {
-    name: 'Last Seat',
-    priceCents: 10000,
-    capacity: 1,
-  });
+const event = await eventService.createEvent({
+  title: 'One Seat Test',
+  city: 'Lagos',
+  venue: 'Test Hall',
+  startsAt: '2027-06-03T17:00:00Z',
+}, organizerId);
 
-  await eventService.publishEvent(event.id);
+const tier = await eventService.addTier(event.id, organizerId, {
+  name: 'Last Seat',
+  priceCents: 10000,
+  capacity: 1,
+});
+
+await eventService.publishEvent(event.id, organizerId);
 
   const results = await Promise.allSettled(
     Array.from({ length: 50 }, (_, index) =>

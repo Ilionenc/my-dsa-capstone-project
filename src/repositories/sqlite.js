@@ -37,6 +37,19 @@ function mapBooking(row) {
   };
 }
 
+function mapUser(row) {
+  if (!row) return undefined;
+
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    passwordHash: row.password_hash,
+    role: row.role,
+  };
+}
+
+
 export function createSqliteRepository(database) {
   if (!database || typeof database.prepare !== 'function') {
     throw new TypeError('A SQLite database connection is required.');
@@ -45,6 +58,16 @@ export function createSqliteRepository(database) {
   const ensureUser = database.prepare(
     'INSERT OR IGNORE INTO users (id) VALUES (?)',
   );
+
+  const insertUser = database.prepare(`
+  INSERT INTO users (id, name, email, password_hash, role)
+  VALUES (?, ?, ?, ?, ?)
+  ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    email = excluded.email,
+    password_hash = excluded.password_hash,
+    role = excluded.role
+`);
 
   const insertEvent = database.prepare(`
     INSERT INTO events (id, organizer_id, title, city, venue, starts_at, status)
@@ -88,6 +111,28 @@ export function createSqliteRepository(database) {
 );
 
   return {
+    async saveUser(user) {
+  insertUser.run(
+    user.id,
+    user.name ?? null,
+    user.email,
+    user.passwordHash,
+    user.role,
+  );
+  return user;
+},
+
+async getUserByEmail(email) {
+  return mapUser(database.prepare(
+    'SELECT * FROM users WHERE email = ?',
+  ).get(email));
+},
+
+async getUserById(id) {
+  return mapUser(database.prepare(
+    'SELECT * FROM users WHERE id = ?',
+  ).get(id));
+},
     async saveEvent(event) {
       if (event.organizerId) ensureUser.run(event.organizerId);
       insertEvent.run(
@@ -173,5 +218,12 @@ export function createSqliteRepository(database) {
     async listBookings() {
       return database.prepare('SELECT * FROM bookings ORDER BY rowid').all().map(mapBooking);
     },
+
+    async listBookingsByUserId(userId) {
+      return database.prepare(
+        'SELECT * FROM bookings WHERE user_id = ? ORDER BY rowid',
+       ).all(userId).map(mapBooking);
+    },
+
   };
 }

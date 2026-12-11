@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Create and publish event tickets">
+    <title>Organizer | Event Tickets</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/organizer.js"></script>
+  </head>
+  <body>
+   <header class="site-header">
+  <a class="brand" href="/">Event Tickets</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/">Events</a>
+    <a href="/login.html">Login / Sign up</a>
+    <a href="/tickets.html">My Tickets</a>
+    <a href="/organizer.html">Organizer</a>
+  </nav>
+</header>
+
+    <main class="page">
+      <p><a href="/">← Browse events</a></p>
+      <h1>Organizer dashboard</h1>
+      <p id="organizer-status" role="status" aria-live="polite"></p>
+
+      <div id="organizer-tools" hidden>
+        <section class="panel">
+          <h2>Create an event</h2>
+          <form id="event-form">
+            <div class="field">
+              <label for="event-title">Event title</label>
+              <input id="event-title" name="title" required>
+            </div>
+            <div class="field">
+              <label for="event-city">City</label>
+              <input id="event-city" name="city" required>
+            </div>
+            <div class="field">
+              <label for="event-venue">Venue</label>
+              <input id="event-venue" name="venue" required>
+            </div>
+            <div class="field">
+              <label for="event-starts-at">Date and time</label>
+              <input id="event-starts-at" name="startsAt" type="datetime-local" required>
+            </div>
+            <button class="button" type="submit">Create event</button>
+          </form>
+        </section>
+
+        <section id="tier-panel" class="panel" hidden>
+          <h2>Add a ticket tier</h2>
+          <form id="tier-form">
+            <div class="field">
+              <label for="tier-name">Tier name</label>
+              <input id="tier-name" name="name" required>
+            </div>
+            <div class="field">
+              <label for="tier-price">Price (₦)</label>
+              <input id="tier-price" name="price" type="number" min="0" step="0.01" required>
+            </div>
+            <div class="field">
+              <label for="tier-capacity">Capacity</label>
+              <input id="tier-capacity" name="capacity" type="number" min="1" step="1" required>
+            </div>
+            <button class="button" type="submit">Add tier</button>
+          </form>
+
+          <button id="publish-button" class="button" type="button" disabled>
+            Publish event
+          </button>
+        </section>
+      </div>
+
+      <p><button id="logout-button" class="button button-secondary" type="button">Log out</button></p>
+    </main>
+  </body>
+</html>
