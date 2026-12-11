@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRouter } from './router.js';
 import { DomainError } from '../domain/errors.js';
+import { registerAuthRoutes } from '../routes/auth.js';
+import { requireUser, requireRole } from './guards.js';
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -80,40 +82,63 @@ async function serveStaticFile(requestPath, response) {
 }
 
 
-export function createApp({ eventService, bookingService } = {}) {
+export function createApp({ eventService, bookingService, authService } = {}) {
   const router = createRouter();
 
   router.add('GET', '/health', (_request, _body, _params) => ({
     statusCode: 200,
     body: { status: 'ok' },
   }));
+  registerAuthRoutes(router, authService);
 
-    router.add('POST', '/api/events', async (request, body) => ({
-  statusCode: 201,
-  body: await eventService.createEvent({
-    ...body,
-    organizerId: request.headers['x-user-id'],
-  }),
-}));
+    router.add('POST', '/api/events', async (request, body) => {
+  const user = requireRole(requireUser(request), 'organizer');
 
-  router.add('POST', '/api/events/:id/tiers', async (_request, body, params) => ({
+  return {
     statusCode: 201,
-    body: await eventService.addTier(params.id, body),
-  }));
+    body: await eventService.createEvent(body, user.id),
+  };
+});
 
-  router.add('POST', '/api/events/:id/publish', async (_request, _body, params) => ({
-    statusCode: 200,
-    body: await eventService.publishEvent(params.id),
-  }));
+router.add('POST', '/api/events/:id/tiers', async (request, body, params) => {
+  const user = requireRole(requireUser(request), 'organizer');
 
-  router.add('POST', '/api/events/:id/unpublish', async (_request, _body, params) => ({
+  return {
+    statusCode: 201,
+    body: await eventService.addTier(params.id, user.id, body),
+  };
+});
+
+router.add('POST', '/api/events/:id/publish', async (request, _body, params) => {
+  const user = requireRole(requireUser(request), 'organizer');
+
+  return {
     statusCode: 200,
-    body: await eventService.unpublishEvent(params.id),
-  }));
+    body: await eventService.publishEvent(params.id, user.id),
+  };
+});
+
+router.add('POST', '/api/events/:id/unpublish', async (request, _body, params) => {
+  const user = requireRole(requireUser(request), 'organizer');
+
+  return {
+    statusCode: 200,
+    body: await eventService.unpublishEvent(params.id, user.id),
+  };
+});
+
+
+  router.add('GET', '/api/events/:id', async (_request, _body, params) => ({
+  statusCode: 200,
+  body: await eventService.getEvent(params.id),
+}));
 
   router.add('GET', '/api/events', async (request) => {
     const query = new URL(request.url, 'http://localhost').searchParams;
     const criteria = {};
+
+   
+
 
     for (const key of ['q', 'city', 'from', 'to']) {
       if (query.has(key)) criteria[key] = query.get(key);
@@ -142,31 +167,66 @@ export function createApp({ eventService, bookingService } = {}) {
     };
   });
 
-  router.add('POST', '/api/bookings', async (request, body) => ({
+ router.add('POST', '/api/bookings', async (request, body) => {
+  const user = requireRole(requireUser(request), 'attendee');
+
+  return {
     statusCode: 201,
     body: await bookingService.bookTickets(
       body?.tierId,
-      request.headers['x-user-id'],
+      user.id,
       body?.quantity,
     ),
-  }));
+  };
+});
 
-  router.add('POST', '/api/bookings/:reference/pay', async (request, body, params) => ({
+router.add('GET', '/api/bookings', async (request) => {
+  const user = requireRole(requireUser(request), 'attendee');
+
+  return {
+    statusCode: 200,
+    body: await bookingService.listBookings(user.id),
+  };
+});
+
+router.add('GET', '/api/bookings/:reference', async (request, _body, params) => {
+  const user = requireRole(requireUser(request), 'attendee');
+
+  return {
+    statusCode: 200,
+    body: await bookingService.getBooking(params.reference, user.id),
+  };
+});
+
+router.add('POST', '/api/bookings/:reference/pay', async (request, body, params) => {
+  const user = requireRole(requireUser(request), 'attendee');
+const paymentToken = body?.paymentToken;
+
+if (
+  paymentToken !== undefined
+  && paymentToken !== 'tok_success'
+  && paymentToken !== 'tok_declined'
+) {
+  throw new DomainError('VALIDATION', 'paymentToken is not valid');
+}
+  return {
     statusCode: 200,
     body: await bookingService.payBooking(
       params.reference,
-      request.headers['x-user-id'],
-      { decline: body?.decline === true },
+      user.id,
+      { decline: paymentToken === 'tok_declined' || body?.decline === true },
     ),
-  }));
+  };
+});
 
-  router.add('POST', '/api/bookings/:reference/cancel', async (request, _body, params) => ({
+router.add('POST', '/api/bookings/:reference/cancel', async (request, _body, params) => {
+  const user = requireRole(requireUser(request), 'attendee');
+
+  return {
     statusCode: 200,
-    body: await bookingService.cancelBooking(
-      params.reference,
-      request.headers['x-user-id'],
-    ),
-  }));
+    body: await bookingService.cancelBooking(params.reference, user.id),
+  };
+});
 
   return async function app(request, response) {
     try {
@@ -198,15 +258,22 @@ export function createApp({ eventService, bookingService } = {}) {
         });
       }
     } catch (error) {
-     const statusCode = error.code === 'BAD_JSON' || error.code === 'VALIDATION' ? 400
-  : error.code === 'PAYLOAD_TOO_LARGE' ? 413
-    : error.code === 'NOT_FOUND' ? 404
-      : error.code === 'FORBIDDEN' ? 403
-        : error.code === 'PAYMENT_DECLINED' ? 402
-          : error.code === 'SOLD_OUT'
-            || error.code === 'INVALID_STATE'
-            || error.code === 'INVALID_TRANSITION' ? 409
-              : 500;
+    const statusByCode = {
+  BAD_JSON: 400,
+  VALIDATION: 400,
+  PAYLOAD_TOO_LARGE: 413,
+  UNAUTHENTICATED: 401,
+  INVALID_CREDENTIALS: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  PAYMENT_DECLINED: 402,
+  EMAIL_TAKEN: 409,
+  SOLD_OUT: 409,
+  INVALID_STATE: 409,
+  INVALID_TRANSITION: 409,
+};
+
+const statusCode = statusByCode[error.code] ?? 500;
       sendJson(response, statusCode, {
         error: {
           code: error.code ?? 'INTERNAL_ERROR',

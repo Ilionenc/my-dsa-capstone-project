@@ -1132,3 +1132,23 @@ The full test suite passed: 48 tests, 0 failures.
 
 **What went wrong:**  
 Nothing went wrong in the final test run.
+
+
+### Build 7 follow-up: API route and duplicate tier errors
+
+
+Build 7 AI log notes
+**What I asked:**  
+I asked the AI to add signup and login with hashed passwords, expiring HS256 bearer tokens, attendee/organizer/staff roles, server-side authorization and ownership checks, and a connected frontend for login, tickets, and organizer event management. I also asked for tests covering signup, login, invalid and expired tokens, wrong roles, and booking privacy.
+
+**What came out:** 
+The app gained authentication services and routes, password hashing, token handling, role and ownership guards, and frontend pages connected to the API. I tested organizer event creation, tier creation, publishing, attendee booking, declined and successful payments, and the attendee’s ticket list. The booking was confirmed, and the tier showed 18 seats remaining.
+
+The single-event API route was corrected, duplicate tier names now return HTTP 409 with INVALID_STATE, and npm test passed all 48 tests.
+
+**What went wrong and how it was corrected**
+- The GET /api/events/:id route was accidentally placed inside the GET /api/events handler. The API returned “API route not found.” I moved the route registration outside that handler; the request then returned HTTP 200 with the event and tier details.
+- Adding a second General tier hit SQLite’s unique constraint and returned an internal error. I added a duplicate-name check in the event service and verified that the API now returns HTTP 409 with INVALID_STATE.
+- In Git Bash, EVENT_ID was empty, so the tier request URL did not match a route. I set the event ID again.
+- An expired organizer token caused an UNAUTHENTICATED response. I logged in again to get a fresh token.
+- A test was added for attempting to create a duplicate tier. The full suite passed: 48 passed, 0 failed.

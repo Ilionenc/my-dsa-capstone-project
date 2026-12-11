@@ -31,7 +31,7 @@ async function renderEvents() {
       criteria.maxPriceCents = Math.round(Number(maxPriceInput.value) * 100);
     }
 
-    const { events } = await listEvents(criteria);
+    const events = await listEvents(criteria);
 
     if (events.length === 0) {
       status.textContent = 'No events match those filters.';

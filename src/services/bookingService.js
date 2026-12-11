@@ -14,6 +14,24 @@ export function createBookingService(repository, paymentGateway) {
   }
 
   return {
+    async getBooking(reference, userId) {
+  const booking = await repository.getBookingByReference(
+    requireText(reference, 'reference'),
+  );
+
+  const attendeeId = requireText(userId, 'userId');
+
+  if (!booking || booking.userId !== attendeeId) {
+    throw new DomainError('NOT_FOUND', 'Booking not found');
+  }
+
+  return booking;
+},
+
+async listBookings(userId) {
+  const attendeeId = requireText(userId, 'userId');
+  return repository.listBookingsByUserId(attendeeId);
+},
     async bookTickets(tierId, userId, quantity) {
       const tier = await repository.getTierById(requireText(tierId, 'tierId'));
       if (!tier) throw new DomainError('NOT_FOUND', 'Ticket tier not found');
@@ -95,7 +113,7 @@ export function createBookingService(repository, paymentGateway) {
 
       const attendeeId = requireText(userId, 'userId');
       if (booking.userId !== attendeeId) {
-        throw new DomainError('FORBIDDEN', 'You cannot cancel this booking');
+        throw new DomainError('NOT_FOUND', 'Booking not found');
       }
 
       assertTransition(booking.status, 'cancelled');
