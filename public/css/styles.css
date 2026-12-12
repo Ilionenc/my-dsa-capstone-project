@@ -114,6 +114,27 @@ select {
   background: white;
 }
 
+textarea {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #9aabba;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.ticket-qr canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #d6dee8;
+}
+
+#camera {
+  display: block;
+  width: min(100%, 480px);
+  margin-top: 1rem;
+}
+
 button,
 .button {
   display: inline-flex;

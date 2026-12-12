@@ -1,5 +1,27 @@
 # Event Ticketing API examples
 
+## Build 9 ticket check-in
+
+Copy `.env.example` to `.env`, replace both secret placeholders with different random values of at least 32 characters, and start with `npm start`. Never commit `.env` or paste its values into a shared log.
+
+After logging in, keep the returned tokens in environment variables. The ticket endpoint is for the attendee who owns the paid booking; its signed payload contains only the booking reference and issue time.
+
+```sh
+curl -s "http://localhost:3000/api/bookings/$BOOKING_REFERENCE/ticket-code" \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN"
+```
+
+The response contains `ticketCode`. Staff select the event being checked at and submit that code:
+
+```sh
+curl -s -X POST "http://localhost:3000/api/checkin" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $STAFF_TOKEN" \
+  -d '{"eventId":"EVENT_ID","ticketCode":"PASTE_TICKET_CODE"}'
+```
+
+The first valid scan changes the paid booking to `checked_in`. A repeat returns `DUPLICATE_SCAN` and `firstUsedAt`; a code for another event returns `WRONG_EVENT`.
+
 Start the API with `npm start`. These examples use `curl` syntax and assume the
 server is running at `http://localhost:3000`.
 

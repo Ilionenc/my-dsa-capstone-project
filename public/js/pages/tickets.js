@@ -4,6 +4,7 @@ import {
   cancelBooking,
   listBookings,
   listWaitlistOffers,
+  getTicketCode,
   pay,
 } from '../api.js';
 import { getToken, getUser, setupLogoutButton } from '../session.js';
@@ -19,7 +20,7 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 
-function renderBookings(bookings) {
+async function renderBookings(bookings) {
   ticketsList.replaceChildren();
   if (bookings.length === 0) {
     status.textContent = 'You do not have any bookings yet.';
@@ -35,6 +36,33 @@ function renderBookings(bookings) {
       el('p', {}, 'Status: ' + booking.status),
       el('p', {}, 'Created: ' + formatDate(booking.createdAt)),
     ];
+
+    if (booking.status === 'paid' || booking.status === 'checked_in') {
+      const qrStatus = el('p', { role: 'status' }, 'Preparing your ticket code…');
+      const ticketCodeText = el('code', {}, '');
+      const canvas = el('canvas', { 'aria-label': 'Ticket QR code for booking ' + booking.reference });
+      children.push(el('section', { className: 'ticket-qr' }, [
+        el('h3', {}, 'Entry ticket'), canvas, qrStatus,
+        el('p', {}, ['Ticket code: ', ticketCodeText]),
+      ]));
+      try {
+        const result = await getTicketCode(booking.reference);
+        ticketCodeText.textContent = result.ticketCode;
+        try {
+          const encoder = await import('../qr.js');
+          const render = encoder.toCanvas ?? encoder.default?.toCanvas ?? encoder.QRCode?.toCanvas;
+          if (typeof render !== 'function') throw new Error('QR module has no toCanvas function.');
+          await render(canvas, result.ticketCode);
+          qrStatus.textContent = 'Show this QR code to staff at the event.';
+        } catch {
+          qrStatus.textContent = 'Ticket code is ready. QR encoder file public/js/qr.js is unavailable.';
+          canvas.hidden = true;
+        }
+      } catch (error) {
+        qrStatus.textContent = error.message || 'Could not load the ticket code.';
+        canvas.hidden = true;
+      }
+    }
 
     if (booking.status === 'pending') {
       const paymentOptionId = 'payment-option-' + booking.id;
@@ -171,7 +199,7 @@ async function loadBookings() {
   offersStatus.textContent = 'Loading your waitlist offers…';
   try {
     const [bookings, offers] = await Promise.all([listBookings(), listWaitlistOffers()]);
-    renderBookings(bookings);
+    await renderBookings(bookings);
     renderOffers(offers);
     clearInterval(offerTimer);
     offerTimer = setInterval(() => offerTimers.forEach((update) => update()), 1000);

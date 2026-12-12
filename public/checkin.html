@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Check in paid event tickets">
+    <title>Staff check-in | Event Tickets</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script type="module" src="/js/pages/checkin.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Event Tickets</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Events</a>
+        <a href="/tickets.html">My Tickets</a>
+        <a href="/checkin.html">Staff check-in</a>
+        <button id="logout-button" class="button button-secondary" type="button" hidden>Log out</button>
+      </nav>
+    </header>
+    <main class="page">
+      <h1>Staff check-in</h1>
+      <p id="checkin-status" role="status" aria-live="polite">Loading events…</p>
+      <section id="checkin-tools" class="panel" hidden>
+        <div class="field">
+          <label for="event-id">Event</label>
+          <select id="event-id" required></select>
+        </div>
+        <form id="checkin-form">
+          <div class="field">
+            <label for="ticket-code">Ticket code</label>
+            <textarea id="ticket-code" name="ticketCode" rows="4" required autocomplete="off"></textarea>
+          </div>
+          <button class="button" type="submit">Check in ticket</button>
+        </form>
+        <button id="start-scan" class="button button-secondary" type="button">Scan with camera</button>
+        <video id="camera" playsinline hidden aria-label="Camera view for QR scanning"></video>
+      </section>
+    </main>
+  </body>
+</html>

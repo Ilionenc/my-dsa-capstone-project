@@ -1179,3 +1179,21 @@ The attendee reported that no countdown was visible on a waitlist offer. The tim
 
 **Waitlist booking payment follow-up:**
 The attendee reported that accepting a waitlist offer created a pending booking but did not provide a payment page or action. The booking appears in My Tickets, so I added a labeled mock payment selector and Pay now button to pending booking cards. A declined choice displays the retry message and keeps the payment action available; a successful choice confirms the booking and refreshes the ticket list.
+
+## Build 9: QR tickets, staff check-in, and security
+
+**What I asked:**
+I asked for signed ticket codes containing only a booking reference and issue time, QR codes for paid bookings, staff-only check-in with duplicate and simultaneous-scan protection, security headers, IP rate limits, CI, a security checklist, environment-secret examples, and tests for forged codes, cancelled bookings, wrong roles, duplicate scans, and concurrent scans.
+
+**What came out:**
+The app now issues a separate HMAC-SHA256 ticket code for each paid booking, renders that code as a QR on My Tickets, and provides staff a paste-or-camera check-in page. SQLite changes a paid booking to checked in with one conditional UPDATE. It records the first-use time, rejects invalid and wrong-event codes, and refuses cancelled/refunded bookings. Security headers, per-IP login/check-in limits, a Node 22 CI workflow, `.env.example`, and a security checklist were added.
+
+**What went wrong and how it was corrected:**
+- The requested vendored `public/js/qr.js` encoder was missing from the checkout. I added a self-contained, no-dependency QR encoder at that path and kept its page-facing use behind `toCanvas`; it supports byte-mode QR Version 5-L, which is sufficient for the current signed ticket code format.
+- The first implementation pass did not yet include the new Build 9 checks. I added service/API tests for edited codes, duplicate scans with the original time, cancelled and refunded bookings, wrong roles, wrong-event scans, and simultaneous scans, plus token, QR rendering, headers, and rate-limit tests.
+
+**Verification:**
+`npm test` passed after implementation: 71 tests, 0 failures. The complete suite covers the required cases and the extra different-event and QR-rendering checks.
+
+**Review note:**
+The encoder caps byte payloads at 106 bytes (Version 5-L). Current booking references and ticket-token payloads fit that limit. The scanner uses the browser's `BarcodeDetector` where available and always offers paste as a fallback.

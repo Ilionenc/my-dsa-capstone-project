@@ -17,4 +17,7 @@ export const config = {
   bookingHoldMs: positiveDuration(process.env.BOOKING_HOLD_MS, 10 * 60 * 1000, 'BOOKING_HOLD_MS'),
   waitlistOfferMs: positiveDuration(process.env.WAITLIST_OFFER_MS, 5 * 60 * 1000, 'WAITLIST_OFFER_MS'),
   maintenanceIntervalMs: positiveDuration(process.env.MAINTENANCE_INTERVAL_MS, 15 * 1000, 'MAINTENANCE_INTERVAL_MS'),
+  loginRateLimit: positiveDuration(process.env.LOGIN_RATE_LIMIT, 10, 'LOGIN_RATE_LIMIT'),
+  checkinRateLimit: positiveDuration(process.env.CHECKIN_RATE_LIMIT, 20, 'CHECKIN_RATE_LIMIT'),
+  rateLimitWindowMs: positiveDuration(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000, 'RATE_LIMIT_WINDOW_MS'),
 };
