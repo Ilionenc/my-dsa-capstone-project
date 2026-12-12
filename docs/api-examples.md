@@ -140,3 +140,48 @@ curl -X POST http://localhost:3000/api/bookings/BOOKING_REFERENCE/cancel \
 ```sh
 curl -X POST http://localhost:3000/api/events/EVENT_ID/unpublish
 ```
+
+## Build 8: refunds, waitlists, and expiry
+
+To preview the refund before cancelling a paid booking, use the attendee token:
+
+```sh
+curl http://localhost:3000/api/bookings/BOOKING_REFERENCE/cancel-quote \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN"
+```
+
+The response contains `refundCents`. The policy returns 100% at least 7 days
+before the event, 50% from 2 days up to less than 7 days, and 0% under 2 days.
+Cancelling uses the same route as before and refunds the quoted amount; a pending
+booking can also be cancelled and releases its seats without a refund.
+
+Join a sold-out tier's waitlist:
+
+```sh
+curl -X POST http://localhost:3000/api/waitlist \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN" \
+  -d '{"tierId":"TIER_ID"}'
+```
+
+A freed seat is held for the first waiting attendee. Retrieve your active offers:
+
+```sh
+curl http://localhost:3000/api/waitlist/offers \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN"
+```
+
+Accept an offer before its `expiresAt` deadline. Acceptance creates a pending
+booking with the normal payment hold:
+
+```sh
+curl -X POST http://localhost:3000/api/waitlist/OFFER_ID/accept \
+  -H "Authorization: Bearer $ATTENDEE_TOKEN"
+```
+
+If the attendee does not accept before the deadline, the offer expires and the
+seat is offered to the next person. Pending bookings also expire after
+`BOOKING_HOLD_MS` (default 10 minutes); the server's maintenance job releases
+their seats and offers them to the waitlist. `WAITLIST_OFFER_MS` controls the
+offer duration (default 5 minutes), and `MAINTENANCE_INTERVAL_MS` controls how
+often the server checks expired holds and offers (default 15 seconds).

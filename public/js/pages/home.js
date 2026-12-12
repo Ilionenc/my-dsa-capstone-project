@@ -1,5 +1,8 @@
 import { listEvents } from '../api.js';
+import { setupLogoutButton } from '../session.js';
 import { el, formatPrice } from '../ui.js';
+
+setupLogoutButton();
 
 const form = document.querySelector('#event-filters');
 const searchInput = document.querySelector('#search');

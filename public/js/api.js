@@ -110,3 +110,25 @@ export function unpublishEvent(eventId) {
     body: {},
   });
 }
+
+export function cancellationQuote(reference) {
+  return request('/api/bookings/' + encodeURIComponent(reference) + '/cancel-quote');
+}
+
+export function joinWaitlist(tierId) {
+  return request('/api/waitlist', {
+    method: 'POST',
+    body: { tierId },
+  });
+}
+
+export function listWaitlistOffers() {
+  return request('/api/waitlist/offers');
+}
+
+export function acceptWaitlistOffer(offerId) {
+  return request('/api/waitlist/' + encodeURIComponent(offerId) + '/accept', {
+    method: 'POST',
+    body: {},
+  });
+}

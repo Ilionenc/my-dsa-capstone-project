@@ -1,5 +1,5 @@
 import { addTier, createEvent, publishEvent } from '../api.js';
-import { clearSession, getToken, getUser } from '../session.js';
+import { getToken, getUser, setupLogoutButton } from '../session.js';
 
 const status = document.querySelector('#organizer-status');
 const tools = document.querySelector('#organizer-tools');
@@ -7,7 +7,6 @@ const eventForm = document.querySelector('#event-form');
 const tierPanel = document.querySelector('#tier-panel');
 const tierForm = document.querySelector('#tier-form');
 const publishButton = document.querySelector('#publish-button');
-const logoutButton = document.querySelector('#logout-button');
 
 let currentEventId;
 let tierAdded = false;
@@ -114,9 +113,5 @@ publishButton.addEventListener('click', async () => {
   }
 });
 
-logoutButton.addEventListener('click', () => {
-  clearSession();
-  window.location.assign('/login.html');
-});
-
+setupLogoutButton();
 checkOrganizerSession();
