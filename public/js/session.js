@@ -36,3 +36,13 @@ export function clearSession() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 }
+export function setupLogoutButton() {
+  const button = document.querySelector('#logout-button');
+  if (!button) return;
+
+  button.hidden = !getToken();
+  button.addEventListener('click', () => {
+    clearSession();
+    window.location.assign('/login.html');
+  });
+}

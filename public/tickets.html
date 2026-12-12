@@ -3,32 +3,32 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="View your event ticket bookings">
+    <meta name="description" content="View bookings and waitlist offers">
     <title>My Tickets | Event Tickets</title>
     <link rel="stylesheet" href="/css/styles.css">
     <script type="module" src="/js/pages/tickets.js"></script>
   </head>
   <body>
     <header class="site-header">
-  <a class="brand" href="/">Event Tickets</a>
-  <nav class="site-nav" aria-label="Main navigation">
-    <a href="/">Events</a>
-    <a href="/login.html">Login / Sign up</a>
-    <a href="/tickets.html">My Tickets</a>
-    <a href="/organizer.html">Organizer</a>
+      <a class="brand" href="/">Event Tickets</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">Events</a>
+        <a href="/login.html">Login / Sign up</a>
+        <a href="/tickets.html">My Tickets</a>
+        <a href="/organizer.html">Organizer</a>
+          <button id="logout-button" class="button button-secondary" type="button" hidden>Log out</button>
   </nav>
-</header>
-
+    </header>
     <main class="page">
       <p><a href="/">← Browse events</a></p>
       <h1>My Tickets</h1>
-
       <p id="tickets-status" role="status" aria-live="polite">Loading your tickets…</p>
       <section id="tickets-list" class="event-grid" aria-label="Your bookings"></section>
-
-      <button id="logout-button" class="button button-secondary" type="button">
-        Log out
-      </button>
+      <section aria-labelledby="offers-heading">
+        <h2 id="offers-heading">Waitlist offers</h2>
+        <p id="offers-status" role="status" aria-live="polite"></p>
+        <div id="offers-list" class="event-grid" aria-label="Your waitlist offers"></div>
+      </section>
     </main>
   </body>
 </html>

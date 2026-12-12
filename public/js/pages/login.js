@@ -1,5 +1,7 @@
 import { login, signup } from '../api.js';
-import { saveSession } from '../session.js';
+import { saveSession, setupLogoutButton } from '../session.js';
+
+setupLogoutButton();
 
 const status = document.querySelector('#auth-status');
 const loginForm = document.querySelector('#login-form');

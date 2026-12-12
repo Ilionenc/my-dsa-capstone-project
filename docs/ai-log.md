@@ -1152,3 +1152,30 @@ The single-event API route was corrected, duplicate tier names now return HTTP 4
 - In Git Bash, EVENT_ID was empty, so the tier request URL did not match a route. I set the event ID again.
 - An expired organizer token caused an UNAUTHENTICATED response. I logged in again to get a fresh token.
 - A test was added for attempting to create a duplicate tier. The full suite passed: 48 passed, 0 failed.
+
+## Build 8: refunds, waitlist, and expiry
+
+**What I asked:**
+I asked for a controllable clock, a refund policy with exact time boundaries, safe paid-booking cancellation, FIFO waitlist offers that hold seats and pass them on at expiry, a maintenance job for unpaid booking holds, connected API and website flows, and tests for the required edge cases.
+
+**What came out:**
+The project now has a clock abstraction, the refund policy, refund and cancellation handling, SQLite and memory repository operations for one-time status changes, waitlist and seat services, a maintenance job started by the server, waitlist and cancellation API routes, and attendee UI for quotes, cancelling, joining a waitlist, and accepting timed offers. The API examples now document the new routes and timing settings.
+
+**What went wrong and how it was corrected:**
+- Review showed the paid cancellation path could release inventory before confirming the mock refund succeeded. The flow now requests the idempotent refund first, then uses a compare-and-set cancellation update that releases the seats in the same SQLite transaction. A repeated or concurrent cancellation cannot release them again.
+- An earlier Build 7 ownership test expected `FORBIDDEN` when another attendee attempted payment, but the shared owner lookup returned `NOT_FOUND`. The payment path now preserves Build 7's expected `FORBIDDEN` response; the full prior suite passes.
+- I added tests for the four requested refund boundaries, started events, concurrent repeated cancellation, FIFO offer order, seat holding, offer expiry and handoff, expired pending payment rejection, and ensuring paid bookings are not expired. A refund-failure test also confirms the paid state and seat reservation remain intact when the gateway rejects a refund.
+
+**Verification:**
+`npm test` passed: 58 tests, 0 failures.
+
+**Debugging exercise:**
+The instructor had no exercise file, so I created `docs/debugging-exercise.md` as a self-contained Build 8 exercise about concurrent cancellation. Its write-up explains how ignoring the SQLite affected-row count can release seats twice, and records the CAS fix and test evidence.
+**Logout control follow-up:**
+The attendee reported no logout button while using the event pages. Logout existed only on My Tickets and Organizer. I added a session-aware logout button to the header across the app; it clears the token and user data, then opens the login page. The button stays hidden when no session is active.
+
+**Waitlist countdown correction:**
+The attendee reported that no countdown was visible on a waitlist offer. The timer node had been passed as a fourth argument to the DOM helper, which accepts only three arguments, so it was never attached to the page. I changed the call to pass the label and timer in the helper's children array. The timer update logic now has a visible node to update.
+
+**Waitlist booking payment follow-up:**
+The attendee reported that accepting a waitlist offer created a pending booking but did not provide a payment page or action. The booking appears in My Tickets, so I added a labeled mock payment selector and Pay now button to pending booking cards. A declined choice displays the retry message and keeps the payment action available; a successful choice confirms the booking and refreshes the ticket list.

@@ -8,6 +8,15 @@ const projectRoot = path.resolve(currentDir, '../..');
 const schemaPath = path.join(currentDir, 'schema.sql');
 const databasePath = path.join(projectRoot, 'data', 'events.sqlite');
 
+function ensureColumn(database, table, column, definition) {
+  const columns = new Set(
+    database.prepare(`PRAGMA table_info(${table})`).all().map((row) => row.name),
+  );
+  if (!columns.has(column)) {
+    database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 export function openDatabase() {
   mkdirSync(path.dirname(databasePath), { recursive: true });
 
@@ -15,19 +24,12 @@ export function openDatabase() {
   database.exec('PRAGMA foreign_keys = ON');
   database.exec(readFileSync(schemaPath, 'utf8'));
 
-  const userColumns = new Set(
-  database.prepare('PRAGMA table_info(users)').all().map((column) => column.name),
-);
-
-if (!userColumns.has('password_hash')) {
-  database.exec('ALTER TABLE users ADD COLUMN password_hash TEXT');
-}
-
-if (!userColumns.has('role')) {
-  database.exec(
-    "ALTER TABLE users ADD COLUMN role TEXT CHECK (role IS NULL OR role IN ('attendee', 'organizer', 'staff'))",
-  );
-}
+  ensureColumn(database, 'users', 'password_hash', 'TEXT');
+  ensureColumn(database, 'users', 'role', "TEXT CHECK (role IS NULL OR role IN ('attendee', 'organizer', 'staff'))");
+  ensureColumn(database, 'bookings', 'refund_cents', 'INTEGER NOT NULL DEFAULT 0 CHECK (refund_cents >= 0)');
+  ensureColumn(database, 'bookings', 'expires_at', 'TEXT');
+  ensureColumn(database, 'bookings', 'cancel_reason', "TEXT CHECK (cancel_reason IS NULL OR cancel_reason IN ('attendee', 'expired'))");
+  database.exec("UPDATE bookings SET expires_at = datetime(created_at, '+10 minutes') WHERE status = 'pending' AND expires_at IS NULL");
 
   return database;
 }
