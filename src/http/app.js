@@ -5,6 +5,8 @@ import { createRouter } from './router.js';
 import { DomainError } from '../domain/errors.js';
 import { registerAuthRoutes } from '../routes/auth.js';
 import { requireUser, requireRole } from './guards.js';
+import { securityHeaders } from './securityHeaders.js';
+import { createRateLimiter } from '../lib/rateLimit.js';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const publicRoot = path.join(projectRoot, 'public');
@@ -54,7 +56,10 @@ async function serveStaticFile(requestPath, response) {
   }
 }
 
-export function createApp({ eventService, bookingService, authService, waitlistService } = {}) {
+export function createApp({ eventService, bookingService, authService, waitlistService, checkinService,
+  loginRateLimit = createRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 }),
+  checkinRateLimit = createRateLimiter({ limit: 20, windowMs: 15 * 60 * 1000 }),
+} = {}) {
   const router = createRouter();
 
   router.add('GET', '/health', () => ({ statusCode: 200, body: { status: 'ok' } }));
@@ -117,6 +122,10 @@ export function createApp({ eventService, bookingService, authService, waitlistS
     const user = requireRole(requireUser(request), 'attendee');
     return { statusCode: 200, body: await bookingService.listBookings(user.id) };
   });
+  router.add('GET', '/api/bookings/:reference/ticket-code', async (request, _body, params) => {
+    const user = requireRole(requireUser(request), 'attendee');
+    return { statusCode: 200, body: await checkinService.issueTicketCode(params.reference, user.id) };
+  });
   router.add('GET', '/api/bookings/:reference/cancel-quote', async (request, _body, params) => {
     const user = requireRole(requireUser(request), 'attendee');
     return { statusCode: 200, body: await bookingService.getCancellationQuote(params.reference, user.id) };
@@ -156,9 +165,24 @@ export function createApp({ eventService, bookingService, authService, waitlistS
     return { statusCode: 200, body: await waitlistService.acceptOffer(params.offerId, user.id) };
   });
 
+  router.add('POST', '/api/checkin', async (request, body) => {
+    requireRole(requireUser(request), 'staff');
+    return { statusCode: 200, body: await checkinService.checkIn(body?.ticketCode, body?.eventId) };
+  });
+
   return async function app(request, response) {
+    for (const [name, value] of Object.entries(securityHeaders)) response.setHeader(name, value);
     try {
       const url = new URL(request.url, 'http://localhost');
+      const ip = request.socket?.remoteAddress ?? 'unknown';
+      if (request.method === 'POST' && url.pathname === '/api/auth/login' && !loginRateLimit(ip)) {
+        sendJson(response, 429, { error: { code: 'RATE_LIMITED', message: 'Too many login attempts. Try again later.' } });
+        return;
+      }
+      if (request.method === 'POST' && url.pathname === '/api/checkin' && !checkinRateLimit(ip)) {
+        sendJson(response, 429, { error: { code: 'RATE_LIMITED', message: 'Too many check-in attempts. Try again later.' } });
+        return;
+      }
       const match = router.match(request.method, url.pathname);
       const body = ['POST', 'PUT', 'PATCH'].includes(request.method)
         ? await readJsonBody(request)
@@ -182,13 +206,14 @@ export function createApp({ eventService, bookingService, authService, waitlistS
         PAYMENT_DECLINED: 402, EMAIL_TAKEN: 409, SOLD_OUT: 409, INVALID_STATE: 409,
         INVALID_TRANSITION: 409, EVENT_STARTED: 409, BOOKING_EXPIRED: 409,
         NOT_SOLD_OUT: 409, ALREADY_ON_WAITLIST: 409, OFFER_EXPIRED: 409,
-        REFUND_FAILED: 502,
+        REFUND_FAILED: 502, INVALID: 400, DUPLICATE_SCAN: 409, WRONG_EVENT: 409, RATE_LIMITED: 429,
       };
       const statusCode = statusByCode[error.code] ?? 500;
       sendJson(response, statusCode, {
         error: {
           code: error.code ?? 'INTERNAL_ERROR',
           message: statusCode === 500 ? 'Internal server error.' : error.message,
+          ...(error.details && Object.keys(error.details).length > 0 ? error.details : {}),
         },
       });
     }

@@ -11,6 +11,8 @@ import { createMaintenanceJob } from './jobs/maintenance.js';
 import { createMockPaymentGateway } from './lib/mockPaymentGateway.js';
 import { createAuthService } from './services/authService.js';
 import { systemClock } from './lib/clock.js';
+import { createCheckinService } from './services/checkinService.js';
+import { createRateLimiter } from './lib/rateLimit.js';
 
 const database = openDatabase();
 const repository = createSqliteRepository(database);
@@ -34,7 +36,12 @@ const maintenance = createMaintenanceJob({
   repository, seatService, waitlistService, clock: systemClock,
 });
 
-const app = createApp({ eventService, bookingService, authService: createAuthService(repository), waitlistService });
+const checkinService = createCheckinService(repository, { clock: systemClock });
+const app = createApp({
+  eventService, bookingService, authService: createAuthService(repository), waitlistService, checkinService,
+  loginRateLimit: createRateLimiter({ limit: config.loginRateLimit, windowMs: config.rateLimitWindowMs }),
+  checkinRateLimit: createRateLimiter({ limit: config.checkinRateLimit, windowMs: config.rateLimitWindowMs }),
+});
 const server = createServer(app);
 let maintenanceRunning = false;
 

@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at TEXT NOT NULL,
   expires_at TEXT,
   cancel_reason TEXT CHECK (cancel_reason IS NULL OR cancel_reason IN ('attendee', 'expired')),
+  checked_in_at TEXT,
   FOREIGN KEY (user_id) REFERENCES users(id),
   FOREIGN KEY (tier_id) REFERENCES ticket_tiers(id)
 );

@@ -22,6 +22,9 @@ async function request(path, { method = 'GET', body } = {}) {
     const error = new Error(data.error?.message ?? 'The request failed.');
     error.code = data.error?.code ?? 'REQUEST_FAILED';
     error.status = response.status;
+    for (const [key, value] of Object.entries(data.error ?? {})) {
+      if (!['code', 'message'].includes(key)) error[key] = value;
+    }
     throw error;
   }
 
@@ -73,6 +76,14 @@ export function pay(reference, paymentToken) {
 
 export function listBookings() {
   return request('/api/bookings');
+}
+
+export function getTicketCode(reference) {
+  return request(`/api/bookings/${encodeURIComponent(reference)}/ticket-code`);
+}
+
+export function checkInTicket({ ticketCode, eventId }) {
+  return request('/api/checkin', { method: 'POST', body: { ticketCode, eventId } });
 }
 
 export function getBooking(reference) {

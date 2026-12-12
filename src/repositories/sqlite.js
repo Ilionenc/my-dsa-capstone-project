@@ -8,7 +8,7 @@ function mapTier(row) {
 }
 function mapBooking(row) {
   if (!row) return undefined;
-  return { id: row.id, reference: row.reference, userId: row.user_id, tierId: row.tier_id, quantity: row.quantity, amountCents: row.amount_cents, refundCents: row.refund_cents ?? 0, status: row.status, createdAt: row.created_at, expiresAt: row.expires_at ?? null, cancelReason: row.cancel_reason ?? null };
+  return { id: row.id, reference: row.reference, userId: row.user_id, tierId: row.tier_id, quantity: row.quantity, amountCents: row.amount_cents, refundCents: row.refund_cents ?? 0, status: row.status, createdAt: row.created_at, expiresAt: row.expires_at ?? null, cancelReason: row.cancel_reason ?? null, checkedInAt: row.checked_in_at ?? null };
 }
 function mapUser(row) {
   if (!row) return undefined;
@@ -30,11 +30,11 @@ export function createSqliteRepository(database) {
   const insertUser = database.prepare("INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, email=excluded.email, password_hash=excluded.password_hash, role=excluded.role");
   const insertEvent = database.prepare("INSERT INTO events (id, organizer_id, title, city, venue, starts_at, status) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET organizer_id=excluded.organizer_id, title=excluded.title, city=excluded.city, venue=excluded.venue, starts_at=excluded.starts_at, status=excluded.status");
   const insertTier = database.prepare("INSERT INTO ticket_tiers (id, event_id, name, price_cents, capacity, sold) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET event_id=excluded.event_id, name=excluded.name, price_cents=excluded.price_cents, capacity=excluded.capacity, sold=excluded.sold");
-  const insertBooking = database.prepare("INSERT INTO bookings (id, reference, user_id, tier_id, quantity, amount_cents, refund_cents, status, created_at, expires_at, cancel_reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET reference=excluded.reference, user_id=excluded.user_id, tier_id=excluded.tier_id, quantity=excluded.quantity, amount_cents=excluded.amount_cents, refund_cents=excluded.refund_cents, status=excluded.status, created_at=excluded.created_at, expires_at=excluded.expires_at, cancel_reason=excluded.cancel_reason");
+  const insertBooking = database.prepare("INSERT INTO bookings (id, reference, user_id, tier_id, quantity, amount_cents, refund_cents, status, created_at, expires_at, cancel_reason, checked_in_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET reference=excluded.reference, user_id=excluded.user_id, tier_id=excluded.tier_id, quantity=excluded.quantity, amount_cents=excluded.amount_cents, refund_cents=excluded.refund_cents, status=excluded.status, created_at=excluded.created_at, expires_at=excluded.expires_at, cancel_reason=excluded.cancel_reason, checked_in_at=excluded.checked_in_at");
   const reserve = database.prepare('UPDATE ticket_tiers SET sold = sold + ? WHERE id = ? AND sold + ? <= capacity');
   function saveBookingRow(b) {
     ensureUser.run(b.userId);
-    insertBooking.run(b.id, b.reference, b.userId, b.tierId, b.quantity, b.amountCents, b.refundCents ?? 0, b.status, b.createdAt, b.expiresAt ?? null, b.cancelReason ?? null);
+    insertBooking.run(b.id, b.reference, b.userId, b.tierId, b.quantity, b.amountCents, b.refundCents ?? 0, b.status, b.createdAt, b.expiresAt ?? null, b.cancelReason ?? null, b.checkedInAt ?? null);
     return b;
   }
   return {
@@ -52,6 +52,16 @@ export function createSqliteRepository(database) {
     async saveBooking(b) { return saveBookingRow(b); },
     async getBookingById(id) { return mapBooking(database.prepare('SELECT * FROM bookings WHERE id=?').get(id)); },
     async getBookingByReference(ref) { return mapBooking(database.prepare('SELECT * FROM bookings WHERE reference=?').get(ref)); },
+    async checkInPaidBooking(reference, eventId, checkedInAt) {
+      const result = database.prepare(`
+        UPDATE bookings
+        SET status = 'checked_in', checked_in_at = ?
+        WHERE reference = ? AND status = 'paid'
+          AND tier_id IN (SELECT id FROM ticket_tiers WHERE event_id = ?)
+      `).run(checkedInAt, reference, eventId);
+      if (result.changes !== 1) return undefined;
+      return mapBooking(database.prepare('SELECT * FROM bookings WHERE reference=?').get(reference));
+    },
     async listBookings() { return database.prepare('SELECT * FROM bookings ORDER BY rowid').all().map(mapBooking); },
     async listBookingsByUserId(id) { return database.prepare('SELECT * FROM bookings WHERE user_id=? ORDER BY rowid').all(id).map(mapBooking); },
     async completeBookingCancellation(ref, expected, next, refundCents, reason) {

@@ -29,6 +29,7 @@ export function openDatabase() {
   ensureColumn(database, 'bookings', 'refund_cents', 'INTEGER NOT NULL DEFAULT 0 CHECK (refund_cents >= 0)');
   ensureColumn(database, 'bookings', 'expires_at', 'TEXT');
   ensureColumn(database, 'bookings', 'cancel_reason', "TEXT CHECK (cancel_reason IS NULL OR cancel_reason IN ('attendee', 'expired'))");
+  ensureColumn(database, 'bookings', 'checked_in_at', 'TEXT');
   database.exec("UPDATE bookings SET expires_at = datetime(created_at, '+10 minutes') WHERE status = 'pending' AND expires_at IS NULL");
 
   return database;

@@ -141,6 +141,10 @@ Follow the "Done when" list in [docs/build-1.md](docs/build-1.md). Work on a bra
 - Money is stored as whole numbers of the smallest unit (kobo or cents), never as decimals.
 - You are responsible for every line of your project, including the lines the AI wrote.
 
+## Build 9: local secrets
+
+Copy `.env.example` to `.env`, replace both values with separate random secrets (at least 32 characters), and keep `.env` out of Git. `npm start` loads `.env`; ticket tokens require `TICKET_TOKEN_SECRET` and login tokens require `JWT_SECRET`.
+
 ## Project layout
 
 ```

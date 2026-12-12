@@ -64,6 +64,14 @@ export function createMemoryRepository() {
     },
     async getBookingById(id) { return bookings.get(id); },
     async getBookingByReference(reference) { return bookingsByReference.get(reference); },
+    async checkInPaidBooking(reference, eventId, checkedInAt) {
+      const booking = bookingsByReference.get(reference);
+      const tier = booking && tiers.get(booking.tierId);
+      if (!booking || booking.status !== 'paid' || tier?.eventId !== eventId) return undefined;
+      booking.status = 'checked_in';
+      booking.checkedInAt = checkedInAt;
+      return booking;
+    },
     async listBookings() { return [...bookings.values()]; },
     async listBookingsByUserId(userId) {
       return [...bookings.values()].filter((booking) => booking.userId === userId);
